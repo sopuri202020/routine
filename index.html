@@ -385,7 +385,15 @@ h1{
 .rgroup{margin-bottom:18px}
 .rgh{margin:0 0 6px;font-size:12.5px;font-weight:500;letter-spacing:.06em;color:var(--sub)}
 .rlist{list-style:none;margin:0;padding:0;border-top:1px solid rgba(106,106,106,.35)}
-.ritem{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(106,106,106,.35)}
+.ritem{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(106,106,106,.35)}
+.rmain{-webkit-touch-callout:none}
+.rnote{flex:0 0 100%;padding-left:36px;margin-top:-4px}
+.rnt{display:block;font-size:13px;color:var(--sub);line-height:1.45;overflow-wrap:anywhere}
+.rnt::before{content:"↳ ";color:var(--accent)}
+.rnin{width:100%;box-sizing:border-box;background:transparent;border:1px solid rgba(106,106,106,.7);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;color:var(--fg);-webkit-appearance:none;appearance:none}
+.rnin:focus{outline:none;border-color:var(--accent)}
+.rnin::placeholder{color:var(--sub)}
+.dpm{display:block;margin-top:3px;font-size:12px;color:var(--sub);line-height:1.4}
 .rchk{
   appearance:none;-webkit-appearance:none;flex:none;position:relative;width:24px;height:24px;padding:0;
   border-radius:50%;border:1.5px solid var(--sub);background:transparent;color:transparent;
@@ -999,6 +1007,7 @@ textarea.inp{min-height:88px;resize:vertical}
         var li=document.createElement('li'); if(r.done) li.className='ok';
         var dot=document.createElement('span'); dot.className='dpd'; dot.style.background=r.color||'#6a6a6a';
         var nm=document.createElement('span'); nm.className='dpn'; nm.textContent=r.name+(r.moved?' (옮김)':'');
+        if(r.note){ var sm=document.createElement('span'); sm.className='dpm'; sm.textContent=r.note; nm.appendChild(sm); }
         var st=document.createElement('span'); st.className='dps';
         st.textContent=fut?'예정':r.counted?r.c+' / '+r.g+r.u:(r.done?'완료':'미완료');
         li.appendChild(dot); li.appendChild(nm); li.appendChild(st); ul.appendChild(li);
@@ -1678,6 +1687,15 @@ textarea.inp{min-height:88px;resize:vertical}
   var PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   var DOTS='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
   var lastTap={id:null,t:0};
+  var NK='routine-app-note-v1', notes={}, noteOpen=null;
+  try{ notes=JSON.parse(localStorage.getItem(NK)||'{}')||{}; }catch(err){ notes={}; }
+  function noteOf(id,d){ return (notes[d]&&notes[d][id])||''; }
+  function setNote(id,d,t){
+    t=String(t||'').slice(0,80);
+    if(t.trim()){ if(!notes[d]) notes[d]={}; notes[d][id]=t; }
+    else if(notes[d]){ delete notes[d][id]; if(!Object.keys(notes[d]).length) delete notes[d]; }
+    try{ localStorage.setItem(NK,JSON.stringify(notes)); }catch(err){}
+  }
   function rowHtml(r,d,future){
     var c=cnt(r,d), dn=isDone(r,d), dis=future?' disabled':'';
     var meta=[];
@@ -1690,6 +1708,9 @@ textarea.inp{min-height:88px;resize:vertical}
       +(r.memo?'<span class="rmemo">'+esc(r.memo)+'</span>':'')+'</div>'
       +(r.counted?'<div class="rstep"><button type="button" data-act="dec" data-id="'+r.id+'" aria-label="1회 줄이기"'+dis+'>−</button><span class="rcount"><b>'+c+'</b>/'+r.target+esc(r.unit||'회')+'</span><button type="button" data-act="inc" data-id="'+r.id+'" aria-label="1회 늘리기"'+dis+'>+</button></div>':'')
       +'<button class="rmore" type="button" data-act="edit" data-id="'+r.id+'" aria-label="'+esc(r.name)+' 수정">'+DOTS+'</button>'
+      +(noteOpen===d+'|'+r.id
+        ?'<div class="rnote"><input class="rnin" data-id="'+r.id+'" maxlength="80" enterkeyhint="done" placeholder="세부 내용을 적어보세요 (예: 1L 마시기)" aria-label="'+esc(r.name)+' 세부 내용" value="'+esc(noteOf(r.id,d))+'"></div>'
+        :(noteOf(r.id,d)?'<div class="rnote"><span class="rnt">'+esc(noteOf(r.id,d))+'</span></div>':''))
       +'</li>';
   }
   function renderList(){
@@ -1744,7 +1765,7 @@ textarea.inp{min-height:88px;resize:vertical}
   }
   window.__rate=rateFor;
   window.__dayLog=function(k){
-    return inst(k).map(function(r){ return {name:r.name,color:r.color,c:cnt(r,k),g:goal(r),u:r.unit||'회',counted:!!r.counted,done:isDone(r,k),moved:!!r.moved}; });
+    return inst(k).map(function(r){ return {name:r.name,color:r.color,c:cnt(r,k),g:goal(r),u:r.unit||'회',note:noteOf(r.id,k),counted:!!r.counted,done:isDone(r,k),moved:!!r.moved}; });
   };
   window.__minYear=function(){
     var y=new Date().getFullYear();
@@ -1772,7 +1793,34 @@ textarea.inp{min-height:88px;resize:vertical}
   }
   window.__monthStats=function(y,m){ return rangeStats(y,m,m); };
   window.__yearStats=function(y){ return rangeStats(y,0,11); };
+  var lpT=null, lpX=0, lpY=0, lpFired=false, lpEat=false;
+  function lpClear(){ clearTimeout(lpT); lpT=null; }
+  listEl.addEventListener('pointerdown',function(e){
+    var row=e.target.closest('.rmain'); if(!row) return;
+    lpClear(); lpFired=false; lpX=e.clientX; lpY=e.clientY;
+    var rid=row.dataset.id;
+    lpT=setTimeout(function(){
+      lpT=null; lpFired=true; lpEat=true;
+      noteOpen=dkey(cur)+'|'+rid; renderList();
+      try{ if(navigator.vibrate) navigator.vibrate(12); }catch(err){}
+    },480);
+  });
+  listEl.addEventListener('pointermove',function(e){ if(lpT&&(Math.abs(e.clientX-lpX)>8||Math.abs(e.clientY-lpY)>8)) lpClear(); });
+  function lpEnd(){
+    lpClear();
+    if(lpFired){ lpFired=false; var inp=listEl.querySelector('.rnin'); if(inp){ inp.focus(); var n=inp.value.length; try{ inp.setSelectionRange(n,n); }catch(err){} } }
+  }
+  listEl.addEventListener('pointerup',lpEnd);
+  listEl.addEventListener('pointercancel',function(){ lpClear(); });
+  listEl.addEventListener('contextmenu',function(e){ if(e.target.closest('.rmain')) e.preventDefault(); });
+  listEl.addEventListener('input',function(e){ var t=e.target; if(t.classList&&t.classList.contains('rnin')) setNote(t.dataset.id,dkey(cur),t.value); });
+  listEl.addEventListener('keydown',function(e){ if(e.target.classList&&e.target.classList.contains('rnin')&&e.key==='Enter'){ e.preventDefault(); e.target.blur(); } });
+  listEl.addEventListener('focusout',function(e){
+    if(!(e.target.classList&&e.target.classList.contains('rnin'))) return;
+    setTimeout(function(){ if(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('rnin')) return; noteOpen=null; renderList(); },0);
+  });
   listEl.addEventListener('click',function(e){
+    if(lpEat){ lpEat=false; if(e.target.closest('.rmain')){ e.preventDefault(); return; } }
     var row=e.target.closest('.rmain');
     if(row){
       var rid=row.dataset.id, now=Date.now();
