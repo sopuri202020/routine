@@ -2285,7 +2285,8 @@ textarea.inp{min-height:88px;resize:vertical}
   var $=function(id){ return document.getElementById(id); };
   var pick=$('faPick'), stone=$('faStoneG'), shadow=$('faShadow'), hs=$('faHeadSheen'), hds=$('faHandleSheen'),
       rag=$('faRag'), glint=$('faGlint'), glow=$('faGlowE'), star=$('faStar'), mallet=$('faMallet'), sand=$('faSand'), drop=$('faDrop'), ring=$('faRing'), fx=$('faFx');
-  var T=24, raf=0, t0=0, last=0;
+  var T=31.2, raf=0, t0=0, last=0;
+  var GF='M-34 -8C-22 18 22 18 34 -8', GR='M34 -8C22 18 -22 18 -34 -8';
   // 불꽃: 처음 만든 방식(짧은 주황·노랑 선, 날이 움직일 때 튐)
   var pool=[]; for(var i=0;i<46;i++){ var l=document.createElementNS(NS,'line'); l.setAttribute('stroke-linecap','round'); l.setAttribute('opacity','0'); fx.appendChild(l); pool.push({el:l,life:0}); }
   function spawn(x,y,vx,vy,col,w,life,g){ for(var i=0;i<pool.length;i++){ var p=pool[i]; if(p.life<=0){ p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.c=col;p.w=w;p.life=p.max=life;p.g=g; p.el.setAttribute('stroke',col); p.el.setAttribute('stroke-width',w); return; } } }
@@ -2299,6 +2300,7 @@ textarea.inp{min-height:88px;resize:vertical}
   var rad=Math.PI/180;
   function poseA(px){ var a=-48*rad, c=Math.cos(a), s=Math.sin(a), lx=34, ly=8; var by=topY(px); return {x:px+lx*c-ly*s, y:by+lx*s+ly*c, r:-48, s:1}; }
   var PB={x:100,y:70,r:-200,s:1.18}, PC={x:128,y:78,r:-90,s:1};
+  function poseA2(px){ var a=48*rad, c=Math.cos(a), s=Math.sin(a), lx=34, ly=-8, by=topY(px); return {x:px-(lx*c-ly*s), y:by-(lx*s+ly*c), r:48, s:1}; }
   function mix(p,q,k){ return {x:lerp(p.x,q.x,k),y:lerp(p.y,q.y,k),r:lerp(p.r,q.r,k),s:lerp(p.s,q.s,k)}; }
   function setPick(p){ pick.setAttribute('transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+') rotate('+p.r.toFixed(2)+') scale('+p.s.toFixed(3)+')'); }
   function show(el,o){ el.setAttribute('opacity',o.toFixed(3)); }
@@ -2310,7 +2312,28 @@ textarea.inp{min-height:88px;resize:vertical}
     var t=((now-t0)/1000*.7)%T, p, k;
     show(glint,0); show(glow,0); show(star,0); show(rag,0); show(mallet,0); show(sand,0); show(drop,0); show(ring,0); show(hs,0); show(hds,0);
     var stoneK=1, rustK=1;
-    if(t<6){
+    var flip=false;
+    if(t>=6&&t<13.2){
+      // 1-2. 곡괭이를 들어 뒤집고, 반대쪽 날을 갈기
+      flip=true; var t2=t-6;
+      if(t2<1.6){
+        k=io(t2/1.6); var fp=mix(poseA(75),poseA2(95),k); fp.y-=Math.sin(k*Math.PI)*24; setPick(fp); prevPx=95;
+      }else{
+        var gk2=seg(t2,1.8,6.4), px2=95+21*Math.sin(gk2*Math.PI*2*4.5)*Math.sin(Math.min(1,gk2*6,(1-gk2)*6)*Math.PI/2);
+        var p2=poseA2(px2); p2.r+=Math.sin(gk2*Math.PI*9)*1.2; setPick(p2);
+        var v2=(px2-prevPx)/Math.max(dt,.001); prevPx=px2; var cy2=topY(px2);
+        if(Math.abs(v2)>12&&t2<6.4){ var n2=Math.random()<Math.min(1,Math.abs(v2)/40)?2:0;
+          for(var j3=0;j3<n2;j3++){ var dir2=v2>0?-1:1; spawn(px2,cy2,dir2*(30+Math.random()*70),-(40+Math.random()*80),Math.random()<.5?'#ff7a00':'#ffc36b',.9+Math.random()*.6,.25+Math.random()*.3,320); } }
+        if(t2>6.45){
+          glint.setAttribute('d',GR); glow.setAttribute('d',GR);
+          var gq2=io(seg(t2,6.45,7)); if(gq2<1){ show(glint,1); show(glow,.9); glint.setAttribute('stroke-dashoffset',(14-gq2*114).toFixed(2)); glow.setAttribute('stroke-dashoffset',(18-gq2*118).toFixed(2)); }
+          var sq2=seg(t2,6.85,7.2); if(sq2>0&&sq2<1){ var sc2=Math.sin(sq2*Math.PI); show(star,sc2); star.setAttribute('transform','translate(-68 0) translate(34 -8) scale('+(.4+sc2*.9).toFixed(2)+') rotate('+(sq2*90).toFixed(1)+') translate(-34 8)'); }
+        }
+      }
+    }
+    if(t>=13.2) t-=7.2;
+    if(flip){
+    }else if(t<6){
       // 1. 숫돌에 날 갈기
       var gk=seg(t,.3,5.2), px=75+21*Math.sin(gk*Math.PI*2*4.5)*Math.sin(Math.min(1,gk*6,(1-gk)*6)*Math.PI/2);
       p=poseA(px); p.r+=Math.sin(gk*Math.PI*9)*1.2; setPick(p);
@@ -2319,12 +2342,13 @@ textarea.inp{min-height:88px;resize:vertical}
       if(Math.abs(v)>12&&t<5.2){ var n=Math.random()<Math.min(1,Math.abs(v)/40)?2:0;
         for(var j2=0;j2<n;j2++){ var dir=v>0?-1:1; spawn(px,cy,dir*(30+Math.random()*70),-(40+Math.random()*80),Math.random()<.5?'#ff7a00':'#ffc36b',.9+Math.random()*.6,.25+Math.random()*.3,320); } }
       if(t>5.25){
+        glint.setAttribute('d',GF); glow.setAttribute('d',GF);
         var gq=io(seg(t,5.25,5.8)), off=(14-gq*114).toFixed(2);
         if(gq<1){ show(glint,1); show(glow,.9); glint.setAttribute('stroke-dashoffset',off); glow.setAttribute('stroke-dashoffset',(18-gq*118).toFixed(2)); }
         var sq=seg(t,5.65,6); if(sq>0&&sq<1){ var sc=Math.sin(sq*Math.PI); show(star,sc); star.setAttribute('transform','translate(34 -8) scale('+(.4+sc*.9).toFixed(2)+') rotate('+(sq*90).toFixed(1)+') translate(-34 8)'); }
       }
     }else if(t<7.2){
-      k=io(seg(t,6,7.2)); setPick(mix(poseA(75),PB,k)); stoneK=1-k;
+      k=io(seg(t,6,7.2)); setPick(mix(poseA2(95),PB,k)); stoneK=1-k;
     }else if(t<12.6){
       // 2. 녹 닦기와 건조
       setPick(PB); stoneK=0;
