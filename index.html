@@ -395,15 +395,37 @@ h1{
 .rnin{width:100%;box-sizing:border-box;background:transparent;border:1px solid rgba(106,106,106,.7);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;color:var(--fg);-webkit-appearance:none;appearance:none}
 .rnin:focus{outline:none;border-color:var(--accent)}
 .rnin::placeholder{color:var(--sub)}
-.rsw{flex:0 0 100%;display:flex;align-items:center;gap:10px;padding-left:36px;margin-top:-4px}
-.rswb{appearance:none;-webkit-appearance:none;flex:none;width:30px;height:30px;margin:0;padding:0;border:1px solid rgba(106,106,106,.7);border-radius:50%;background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.rsw{flex:none;display:flex;align-items:center;gap:5px}
+.ritem:has(.rsw) .rname{overflow:hidden}
+.ritem:has(.rsw) .rname>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ritem:has(.rsw){gap:8px}
+.ritem:has(.rsw) .rmore{width:28px}
+.rswb{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:0;padding:0;border:1px solid rgba(106,106,106,.7);border-radius:50%;background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
 .rswb svg{width:13px;height:13px;fill:currentColor}
 .rswb.on{border-color:var(--accent);color:var(--accent)}
 .rswb:disabled{opacity:.35}
-.rswt{font:500 15px var(--mono);color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.rswt{font:500 13px var(--mono);min-width:54px;color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .rswt.on{color:var(--fg)}
-.rswr{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;padding:4px 10px;border:1px solid rgba(106,106,106,.5);border-radius:10px;background:transparent;color:var(--sub);font:inherit;font-size:12px;cursor:pointer}
+.rswr{appearance:none;-webkit-appearance:none;flex:none;margin:0;padding:4px 8px;border:1px solid rgba(106,106,106,.5);border-radius:10px;background:transparent;color:var(--sub);font:inherit;font-size:12px;cursor:pointer}
 .dpw{color:var(--accent)}
+.rswf{border-color:var(--accent);color:var(--accent)}
+.rswr:disabled{opacity:.35}
+.focus{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);touch-action:none;user-select:none;-webkit-user-select:none}
+.focus[hidden]{display:none}
+.fclock{font-family:"TitleF",-apple-system,sans-serif;font-size:64px;line-height:1;letter-spacing:.04em;color:var(--fg);font-variant-numeric:tabular-nums}
+.fanim{display:block;width:min(260px,70vw);height:auto;margin:34px 0 26px;overflow:visible}
+.fsw{font:500 30px var(--mono);letter-spacing:.06em;color:var(--accent);font-variant-numeric:tabular-nums}
+.fx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--sub);display:grid;place-items:center;cursor:pointer}
+.fx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.fmove{animation:fgrind 1.3s ease-in-out infinite alternate}
+@keyframes fgrind{0%{transform:translateX(-26px) rotate(-1.5deg)}100%{transform:translateX(30px) rotate(1.5deg)}}
+.fsp{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;opacity:0}
+.fsp.s1,.fsp.s2,.fsp.s3{animation:fspk 1.3s linear infinite}
+.fsp.s4,.fsp.s5,.fsp.s6{animation:fspk 1.3s linear infinite .65s}
+.fsp.s2,.fsp.s5{animation-duration:1.3s;stroke:#ffb066}
+.fsp.s3,.fsp.s6{stroke-width:1.2}
+@keyframes fspk{0%,40%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(.8)}70%{opacity:0;transform:scale(1.4)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.fmove,.fsp{animation:none}}
 .dpm{display:block;margin-top:3px;font-size:12px;color:var(--sub);line-height:1.4}
 .rchk{
   appearance:none;-webkit-appearance:none;flex:none;position:relative;width:24px;height:24px;padding:0;
@@ -713,6 +735,28 @@ textarea.inp{min-height:88px;resize:vertical}
   </div>
 </div>
 <div class="otoast" id="otoast" role="status" hidden></div>
+<div class="focus" id="focus" role="dialog" aria-modal="true" aria-label="집중 모드" hidden>
+  <button class="fx" id="fxclose" type="button" aria-label="집중 모드 나가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="fclock" id="fclock">00:00</div>
+  <svg class="fanim" viewBox="0 0 200 160" aria-hidden="true">
+<ellipse cx="100" cy="138" rx="78" ry="5" fill="#000" opacity=".9"/>
+<rect x="28" y="104" width="144" height="30" rx="7" fill="#1e1e1e" stroke="#454545" stroke-width="1.5"/>
+<rect x="33" y="107" width="134" height="7" rx="3.5" fill="#333"/>
+<path d="M40 122h30M86 126h24M124 121h32" stroke="#3a3a3a" stroke-width="1.5" stroke-linecap="round"/>
+<g class="fmove">
+ <g transform="translate(70 105) rotate(-48) translate(-26 -120)">
+  <path d="M55.5 143Q55.5 146 58.5 146H61.5Q64.5 146 64.5 143L66.5 64Q66.5 60 62.5 60H57.5Q53.5 60 53.5 64Z" fill="#6a6a6a" stroke="#454545" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M26 120C38 146 82 146 94 120C82 130 38 130 26 120Z" fill="#f4f4f4" stroke="#454545" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M53.5 67H66.5M53.8 71.5H66.2" stroke="#9a9a9a" stroke-width="1.5" stroke-linecap="round"/>
+ </g>
+ <g class="fsparks" transform="translate(70 104)">
+  <path class="fsp s1" d="M0 0l-10 -9"/><path class="fsp s2" d="M0 0l-15 -3"/><path class="fsp s3" d="M0 0l-7 -14"/>
+  <path class="fsp s4" d="M0 0l10 -9"/><path class="fsp s5" d="M0 0l15 -4"/><path class="fsp s6" d="M0 0l6 -14"/>
+ </g>
+</g>
+</svg>
+  <div class="fsw" id="fsw">0:00:00</div>
+</div>
 <div class="mcal" id="daypop" hidden>
   <div class="mcbg" id="dpbg"></div>
   <div class="mcbox dpbox" role="dialog" aria-modal="true" aria-labelledby="dpt">
@@ -1734,8 +1778,21 @@ textarea.inp{min-height:88px;resize:vertical}
     var x=swRec(r.id,d), run=!!(x&&x.run), ms=swMs(r.id,d), dis=future?' disabled':'';
     return '<div class="rsw"><button class="rswb'+(run?' on':'')+'" type="button" data-act="sw" data-id="'+r.id+'" aria-label="스톱워치 '+(run?'멈추기':'시작')+'"'+dis+'>'+(run?PAUSE:PLAY)+'</button>'
       +'<span class="rswt'+(run?' on':'')+'" data-id="'+r.id+'" data-k="'+d+'" data-run="'+(run?1:0)+'">'+swFmt(ms)+'</span>'
-      +(ms&&!run?'<button class="rswr" type="button" data-act="swr" data-id="'+r.id+'">초기화</button>':'')+'</div>';
+      +(ms&&!run?'<button class="rswr" type="button" data-act="swr" data-id="'+r.id+'">초기화</button>':'')
+      +'<button class="rswr rswf" type="button" data-act="focus" data-id="'+r.id+'"'+dis+'>집중</button></div>';
   }
+  var fEl=document.getElementById('focus'), fT=null, fId=null, fK=null;
+  function fTick(){
+    var n=new Date(); document.getElementById('fclock').textContent=(n.getHours()<10?'0':'')+n.getHours()+':'+(n.getMinutes()<10?'0':'')+n.getMinutes();
+    document.getElementById('fsw').textContent=swFmt(swMs(fId,fK));
+  }
+  function openFocus(id,d){
+    var x=swRec(id,d); if(!(x&&x.run)){ swToggle(id,d); renderList(); }
+    fId=id; fK=d; fTick(); fEl.hidden=false; clearInterval(fT); fT=setInterval(fTick,250);
+  }
+  function closeFocus(){ fEl.hidden=true; clearInterval(fT); fT=null; }
+  document.getElementById('fxclose').addEventListener('click',closeFocus);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!fEl.hidden) closeFocus(); });
   function rowHtml(r,d,future){
     var c=cnt(r,d), dn=isDone(r,d), dis=future?' disabled':'';
     var meta=[];
@@ -1747,8 +1804,8 @@ textarea.inp{min-height:88px;resize:vertical}
       +(meta.length?'<span class="rmeta">'+meta.join('')+'</span>':'')
       +(r.memo?'<span class="rmemo">'+esc(r.memo)+'</span>':'')+'</div>'
       +(r.counted?'<div class="rstep"><button type="button" data-act="dec" data-id="'+r.id+'" aria-label="1회 줄이기"'+dis+'>−</button><span class="rcount"><b>'+c+'</b>/'+r.target+esc(r.unit||'회')+'</span><button type="button" data-act="inc" data-id="'+r.id+'" aria-label="1회 늘리기"'+dis+'>+</button></div>':'')
-      +'<button class="rmore" type="button" data-act="edit" data-id="'+r.id+'" aria-label="'+esc(r.name)+' 수정">'+DOTS+'</button>'
       +swHtml(r,d,future)
+      +'<button class="rmore" type="button" data-act="edit" data-id="'+r.id+'" aria-label="'+esc(r.name)+' 수정">'+DOTS+'</button>'
       +(noteOpen===d+'|'+r.id
         ?'<div class="rnote"><input class="rnin" data-id="'+r.id+'" maxlength="80" enterkeyhint="done" placeholder="세부 내용을 적어보세요 (예: 1L 마시기)" aria-label="'+esc(r.name)+' 세부 내용" value="'+esc(noteOf(r.id,d))+'"></div>'
         :(noteOf(r.id,d)?'<div class="rnote"><span class="rnt">'+esc(noteOf(r.id,d))+'</span></div>':''))
@@ -1881,6 +1938,7 @@ textarea.inp{min-height:88px;resize:vertical}
     else if(a==='dec'&&r){ setCnt(r,d,cnt(r,d)-1); }
     else if(a==='sw'&&r){ swToggle(r.id,d); renderList(); }
     else if(a==='swr'&&r){ swReset(r.id,d); renderList(); }
+    else if(a==='focus'&&r){ openFocus(r.id,d); }
   });
 
   // ---- 루틴 목록 (삭제) ----
