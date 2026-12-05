@@ -2327,8 +2327,8 @@ textarea.inp{min-height:88px;resize:vertical}
         th=fr<.8?FA*fr*fr*fr:Math.PI-(3*FA*.64)*(1-fr)*(1-fr)/(2*.2);
         var fp=poseA(75); fp.f=Math.cos(th); fp.y-=Math.sin(k*Math.PI)*10; fp.x-=Math.sin(k*Math.PI)*4; setPick(fp); prevPx=75;
       }else{
-        var gk2=seg(t2,1.8,6.4), px2=75+21*Math.sin(gk2*Math.PI*2*4.5)*Math.sin(Math.min(1,gk2*6,(1-gk2)*6)*Math.PI/2);
-        var p2=poseA(px2); p2.f=-1; p2.r+=Math.sin(gk2*Math.PI*9)*1.2; setPick(p2);
+        var gk2=seg(t2,1.8,6.4), px2=75+21*Math.sin(gk2*Math.PI*2*3.5)*Math.sin(Math.min(1,gk2*6,(1-gk2)*6)*Math.PI/2);
+        var p2=poseA(px2); p2.f=-1; p2.r+=Math.sin(gk2*Math.PI*7)*1.2; setPick(p2);
         var v2=(px2-prevPx)/Math.max(dt,.001); prevPx=px2; var cy2=topY(px2);
         if(Math.abs(v2)>12&&t2<6.4){ var n2=Math.random()<Math.min(1,Math.abs(v2)/40)?2:0;
           for(var j3=0;j3<n2;j3++){ var dir2=v2>0?-1:1; spawn(px2,cy2,dir2*(30+Math.random()*70),-(40+Math.random()*80),Math.random()<.5?'#ff7a00':'#ffc36b',.9+Math.random()*.6,.25+Math.random()*.3,320); } }
@@ -2343,8 +2343,8 @@ textarea.inp{min-height:88px;resize:vertical}
     if(flip){
     }else if(t<6){
       // 1. 숫돌에 날 갈기
-      var gk=seg(t,.3,5.2), px=75+21*Math.sin(gk*Math.PI*2*4.5)*Math.sin(Math.min(1,gk*6,(1-gk)*6)*Math.PI/2);
-      p=poseA(px); p.r+=Math.sin(gk*Math.PI*9)*1.2; setPick(p);
+      var gk=seg(t,.3,5.2), px=75+21*Math.sin(gk*Math.PI*2*3.5)*Math.sin(Math.min(1,gk*6,(1-gk)*6)*Math.PI/2);
+      p=poseA(px); p.r+=Math.sin(gk*Math.PI*7)*1.2; setPick(p);
       var v=(px-prevPx)/Math.max(dt,.001); prevPx=px;
       var sp=Math.min(1,Math.abs(v)/60), cy=topY(px); glowX=px; glowY=cy;
       if(Math.abs(v)>12&&t<5.2){ var n=Math.random()<Math.min(1,Math.abs(v)/40)?2:0;
@@ -2356,7 +2356,7 @@ textarea.inp{min-height:88px;resize:vertical}
         var sq=seg(t,5.65,6); if(sq>0&&sq<1){ var sc=Math.sin(sq*Math.PI); show(star,sc); star.setAttribute('transform','translate(34 -8) scale('+(.4+sc*.9).toFixed(2)+') rotate('+(sq*90).toFixed(1)+') translate(-34 8)'); }
       }
     }else if(t<7.2){
-      k=io(seg(t,6,7.2)); var pf=poseA(75); pf.f=-1; setPick(mix(pf,PB,k)); stoneK=1-k;
+      k=io(seg(t,6,7.2)); var pf=poseA(75); setPick(mix(pf,PB,k)); stoneK=1-k;
     }else if(t<12.6){
       // 2. 녹 닦기와 건조
       setPick(PB); stoneK=0;
