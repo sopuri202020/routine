@@ -413,19 +413,11 @@ h1{
 .focus{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px);touch-action:none;user-select:none;-webkit-user-select:none}
 .focus[hidden]{display:none}
 .fclock{font-family:"TitleF",-apple-system,sans-serif;font-size:64px;line-height:1;letter-spacing:.04em;color:var(--fg);font-variant-numeric:tabular-nums}
-.fanim{display:block;width:min(260px,70vw);height:auto;margin:34px 0 26px;overflow:visible}
+.fanim{display:block;width:min(340px,82vw);height:auto;margin:22px 0 14px;overflow:visible}
 .fsw{font:500 30px var(--mono);letter-spacing:.06em;color:var(--accent);font-variant-numeric:tabular-nums}
 .fx{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--sub);display:grid;place-items:center;cursor:pointer}
 .fx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.fmove{animation:fgrind 1.3s ease-in-out infinite alternate}
-@keyframes fgrind{0%{transform:translateX(-26px) rotate(-1.5deg)}100%{transform:translateX(30px) rotate(1.5deg)}}
-.fsp{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;opacity:0}
-.fsp.s1,.fsp.s2,.fsp.s3{animation:fspk 1.3s linear infinite}
-.fsp.s4,.fsp.s5,.fsp.s6{animation:fspk 1.3s linear infinite .65s}
-.fsp.s2,.fsp.s5{animation-duration:1.3s;stroke:#ffb066}
-.fsp.s3,.fsp.s6{stroke-width:1.2}
-@keyframes fspk{0%,40%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(.8)}70%{opacity:0;transform:scale(1.4)}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.fmove,.fsp{animation:none}}
+
 .dpm{display:block;margin-top:3px;font-size:12px;color:var(--sub);line-height:1.4}
 .rchk{
   appearance:none;-webkit-appearance:none;flex:none;position:relative;width:24px;height:24px;padding:0;
@@ -738,22 +730,43 @@ textarea.inp{min-height:88px;resize:vertical}
 <div class="focus" id="focus" role="dialog" aria-modal="true" aria-label="집중 모드" hidden>
   <button class="fx" id="fxclose" type="button" aria-label="집중 모드 나가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="fclock" id="fclock">00:00</div>
-  <svg class="fanim" viewBox="0 0 200 160" aria-hidden="true">
-<ellipse cx="100" cy="138" rx="78" ry="5" fill="#000" opacity=".9"/>
-<rect x="28" y="104" width="144" height="30" rx="7" fill="#1e1e1e" stroke="#454545" stroke-width="1.5"/>
-<rect x="33" y="107" width="134" height="7" rx="3.5" fill="#333"/>
-<path d="M40 122h30M86 126h24M124 121h32" stroke="#3a3a3a" stroke-width="1.5" stroke-linecap="round"/>
-<g class="fmove">
- <g transform="translate(70 105) rotate(-48) translate(-26 -120)">
-  <path d="M55.5 143Q55.5 146 58.5 146H61.5Q64.5 146 64.5 143L66.5 64Q66.5 60 62.5 60H57.5Q53.5 60 53.5 64Z" fill="#6a6a6a" stroke="#454545" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="M26 120C38 146 82 146 94 120C82 130 38 130 26 120Z" fill="#f4f4f4" stroke="#454545" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="M53.5 67H66.5M53.8 71.5H66.2" stroke="#9a9a9a" stroke-width="1.5" stroke-linecap="round"/>
- </g>
- <g class="fsparks" transform="translate(70 104)">
-  <path class="fsp s1" d="M0 0l-10 -9"/><path class="fsp s2" d="M0 0l-15 -3"/><path class="fsp s3" d="M0 0l-7 -14"/>
-  <path class="fsp s4" d="M0 0l10 -9"/><path class="fsp s5" d="M0 0l15 -4"/><path class="fsp s6" d="M0 0l6 -14"/>
- </g>
+  <svg class="fanim" id="fanim" viewBox="0 0 200 160" aria-hidden="true">
+<defs>
+ <linearGradient id="faSteel" x1="0" y1="-10" x2="0" y2="14" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d9dde2"/><stop offset="1" stop-color="#8e959e"/></linearGradient>
+ <linearGradient id="faWood" x1="-5" y1="0" x2="5" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9a7a5a"/><stop offset=".45" stop-color="#7a5c40"/><stop offset="1" stop-color="#4e3a28"/></linearGradient>
+ <linearGradient id="faStone" x1="0" y1="104" x2="0" y2="134" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#1a1a1a"/></linearGradient>
+ <linearGradient id="faSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="faRagG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e4da"/><stop offset="1" stop-color="#a9a297"/></linearGradient>
+ <clipPath id="faHeadClip"><path d="M-34 -8C-22 18 22 18 34 -8C22 2 -22 2 -34 -8Z"/></clipPath>
+ <clipPath id="faHandleClip"><rect x="58" y="73.4" width="66" height="9.2" rx="4.6"/></clipPath>
+ <filter id="faBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>
+</defs>
+<ellipse id="faShadow" cx="100" cy="140" rx="74" ry="4.5" fill="#000"/>
+<g id="faStoneG">
+ <rect x="28" y="104" width="144" height="30" rx="7" fill="url(#faStone)" stroke="#4a4a4a" stroke-width="1.2"/>
+ <rect x="33" y="106.5" width="134" height="5" rx="2.5" fill="#4a4a4a" opacity=".7"/>
+ <path d="M42 121h26M86 126h22M122 120h30M58 129h14" stroke="#2c2c2c" stroke-width="1.4" stroke-linecap="round"/>
 </g>
+<g id="faPick">
+ <rect x="-4.6" y="-70" width="9.2" height="88" rx="4.3" fill="url(#faWood)" stroke="#2e2218" stroke-width="1"/>
+ <path d="M-2.6 -64V10M1.2 -66V12" stroke="#3e2d1e" stroke-width=".5" opacity=".6" fill="none"/>
+ <path d="M-4.4 -60H4.4M-4.4 -55.5H4.4" stroke="#b9b2a6" stroke-width="1.3"/>
+ <path d="M-34 -8C-22 18 22 18 34 -8C22 2 -22 2 -34 -8Z" fill="url(#faSteel)" stroke="#5a6068" stroke-width="1.1" stroke-linejoin="round"/>
+ <g id="faRust" clip-path="url(#faHeadClip)">
+  <path d="M-21 3c2-2 5-1 5 1s-2 4-5 3-2-2 0-4z" fill="#9a4f1c"/><path d="M-8 7c1.6-1.4 4-1 4.6.4s-1 3-3.2 2.8-2.6-2-1.4-3.2z" fill="#a85a22"/>
+  <path d="M7 4.5c2.4-1.6 5.6-.6 5.6 1.6s-3 3.4-5.2 2.4-2.2-2.6-.4-4z" fill="#8c4416"/><path d="M20 .5c1.6-.8 3.6.2 3.2 1.8s-2.6 2-3.6 1-1-2.2.4-2.8z" fill="#a0521e"/>
+  <circle cx="-1" cy="9.5" r="1.2" fill="#9a4f1c"/><circle cx="-27" cy="-1" r="1" fill="#a0521e"/>
+ </g>
+ <rect id="faHeadSheen" x="-10" y="-14" width="10" height="34" fill="url(#faSheen)" clip-path="url(#faHeadClip)" opacity="0"/>
+ <path d="M-34 -8C-22 2 22 2 34 -8" fill="none" stroke="#fff" stroke-width=".7" opacity=".8"/>
+</g>
+<rect id="faHandleSheen" x="0" y="73.4" width="14" height="9.2" fill="url(#faSheen)" clip-path="url(#faHandleClip)" opacity="0"/>
+<g id="faRag" opacity="0"><path d="M-9 -6Q-3 -10 4 -7Q10 -5 9 1Q8 8 1 8Q-6 9 -9 4Q-11 -1 -9 -6Z" fill="url(#faRagG)" stroke="#7e786e" stroke-width=".8"/><path d="M-5 -2Q0 -4 5 -2M-6 2Q-1 0 5 3" stroke="#8d877c" stroke-width=".6" fill="none"/></g>
+<g id="faMallet" opacity="0"><rect x="9" y="-1.8" width="32" height="3.6" rx="1.8" fill="#7a5c40" stroke="#2e2218" stroke-width=".8"/><rect x="0" y="-8" width="10" height="16" rx="2.4" fill="#5c5f64" stroke="#2c2e31" stroke-width=".9"/><rect x="1.6" y="-6.4" width="2" height="12.8" rx="1" fill="#8b9097"/></g>
+<g id="faSand" opacity="0"><rect x="-10" y="-7" width="20" height="7" rx="1.6" fill="#c9a66b" stroke="#6f5530" stroke-width=".8"/><rect x="-10" y="-1.6" width="20" height="1.6" fill="#8a7650"/></g>
+<g id="faDrop" opacity="0"><path d="M0 -5C2.5 -1.5 3 0.5 3 2A3 3 0 0 1 -3 2C-3 .5 -2.5 -1.5 0 -5Z" fill="#e6b54a"/><circle cx="-1" cy="1.2" r=".8" fill="#fff" opacity=".8"/></g>
+<circle id="faRing" r="4" fill="none" stroke="#fff" stroke-width="1" opacity="0"/>
+<g id="faFx"></g>
 </svg>
   <div class="fsw" id="fsw">0:00:00</div>
 </div>
@@ -1789,8 +1802,9 @@ textarea.inp{min-height:88px;resize:vertical}
   function openFocus(id,d){
     var x=swRec(id,d); if(!(x&&x.run)){ swToggle(id,d); renderList(); }
     fId=id; fK=d; fTick(); fEl.hidden=false; clearInterval(fT); fT=setInterval(fTick,250);
+    if(window.__faStart) window.__faStart();
   }
-  function closeFocus(){ fEl.hidden=true; clearInterval(fT); fT=null; }
+  function closeFocus(){ fEl.hidden=true; clearInterval(fT); fT=null; if(window.__faStop) window.__faStop(); }
   document.getElementById('fxclose').addEventListener('click',closeFocus);
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!fEl.hidden) closeFocus(); });
   function rowHtml(r,d,future){
@@ -2259,6 +2273,93 @@ textarea.inp{min-height:88px;resize:vertical}
   document.getElementById('rs-btn').addEventListener('click',function(){ c.hidden=false; m.textContent=''; });
   document.getElementById('rs-no').addEventListener('click',function(){ c.hidden=true; });
   document.getElementById('rs-go').addEventListener('click',function(){ if(window.__resetCollection) window.__resetCollection(); c.hidden=true; m.textContent='수집품을 초기화했습니다.'; });
+})();
+(function(){
+  var NS='http://www.w3.org/2000/svg', svg=document.getElementById('fanim'); if(!svg) return;
+  var $=function(id){ return document.getElementById(id); };
+  var pick=$('faPick'), stone=$('faStoneG'), shadow=$('faShadow'), rust=$('faRust'), hs=$('faHeadSheen'), hds=$('faHandleSheen'),
+      rag=$('faRag'), mallet=$('faMallet'), sand=$('faSand'), drop=$('faDrop'), ring=$('faRing'), fx=$('faFx');
+  var T=24, raf=0, t0=0, last=0;
+  var pool=[]; for(var i=0;i<46;i++){ var l=document.createElementNS(NS,'line'); l.setAttribute('stroke-linecap','round'); l.setAttribute('opacity','0'); fx.appendChild(l); pool.push({el:l,life:0}); }
+  function spawn(x,y,vx,vy,col,w,life,g){ for(var i=0;i<pool.length;i++){ var p=pool[i]; if(p.life<=0){ p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.c=col;p.w=w;p.life=p.max=life;p.g=g; p.el.setAttribute('stroke',col); p.el.setAttribute('stroke-width',w); return; } } }
+  function stepP(dt){ pool.forEach(function(p){ if(p.life<=0) return; p.life-=dt; p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; var k=Math.max(0,p.life/p.max), tl=p.g>200?.035:.012;
+    p.el.setAttribute('x1',p.x.toFixed(2)); p.el.setAttribute('y1',p.y.toFixed(2)); p.el.setAttribute('x2',(p.x-p.vx*tl).toFixed(2)); p.el.setAttribute('y2',(p.y-p.vy*tl).toFixed(2)); p.el.setAttribute('opacity',(k).toFixed(2)); if(p.life<=0) p.el.setAttribute('opacity','0'); }); }
+  function cl(x){ return x<0?0:x>1?1:x; }
+  function io(x){ x=cl(x); return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; }
+  function seg(t,a,b){ return cl((t-a)/(b-a)); }
+  function lerp(a,b,k){ return a+(b-a)*k; }
+  var rad=Math.PI/180;
+  function poseA(px){ var a=-48*rad, c=Math.cos(a), s=Math.sin(a), lx=34, ly=8; return {x:px+lx*c-ly*s, y:104+lx*s+ly*c, r:-48, s:1}; }
+  var PB={x:100,y:70,r:-200,s:1.18}, PC={x:128,y:78,r:-90,s:1};
+  function mix(p,q,k){ return {x:lerp(p.x,q.x,k),y:lerp(p.y,q.y,k),r:lerp(p.r,q.r,k),s:lerp(p.s,q.s,k)}; }
+  function setPick(p){ pick.setAttribute('transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+') rotate('+p.r.toFixed(2)+') scale('+p.s.toFixed(3)+')'); }
+  function show(el,o){ el.setAttribute('opacity',o.toFixed(3)); }
+  var prevPx=75;
+  function frame(now){
+    if(!t0){ t0=now; last=now; }
+    var dt=Math.min(.05,(now-last)/1000); last=now;
+    var t=((now-t0)/1000)%T, p, k;
+    show(rag,0); show(mallet,0); show(sand,0); show(drop,0); show(ring,0); show(hs,0); show(hds,0);
+    var stoneK=1, rustK=1;
+    if(t<6){
+      // 1. 숫돌에 날 갈기
+      var gk=seg(t,.3,5.2), px=75+21*Math.sin(gk*Math.PI*2*4.5)*Math.sin(Math.min(1,gk*6)*Math.PI/2);
+      p=poseA(px); p.r+=Math.sin(gk*Math.PI*9)*1.2; setPick(p);
+      var v=(px-prevPx)/Math.max(dt,.001); prevPx=px;
+      if(Math.abs(v)>12&&t<5.2){ var n=Math.random()<Math.min(1,Math.abs(v)/40)?2:0;
+        for(var j=0;j<n;j++){ var dir=v>0?-1:1; spawn(px,104,dir*(30+Math.random()*70),-(40+Math.random()*80),Math.random()<.5?'#ff7a00':'#ffc36b',.9+Math.random()*.6,.25+Math.random()*.3,320); } }
+      if(t>5.2){ show(hs,Math.sin(seg(t,5.2,6)*Math.PI)); hs.setAttribute('x',(-38+seg(t,5.2,6)*70).toFixed(2)); }
+    }else if(t<7.2){
+      k=io(seg(t,6,7.2)); setPick(mix(poseA(75),PB,k)); stoneK=1-k;
+    }else if(t<12.6){
+      // 2. 녹 닦기와 건조
+      setPick(PB); stoneK=0;
+      var w=seg(t,7.6,11), ra=seg(t,7.2,7.7), rb=1-seg(t,11,11.5);
+      var sweep=Math.sin(w*Math.PI*2*4), ca=Math.cos(PB.r*rad), sa2=Math.sin(PB.r*rad), lx2=sweep*22, ly2=4+Math.cos(w*Math.PI*8)*1.2;
+      var hx=PB.x+PB.s*(0*ca-4*sa2), hy=PB.y+PB.s*(0*sa2+4*ca);
+      var rx=PB.x+PB.s*(lx2*ca-ly2*sa2), ry=PB.y+PB.s*(lx2*sa2+ly2*ca);
+      if(t<7.7){ rx=lerp(170,hx+0,io(ra)); ry=lerp(40,hy+2,io(ra)); }
+      if(t>11){ rx=lerp(hx+0,170,io(1-rb)); ry=lerp(hy+2,40,io(1-rb)); }
+      show(rag,Math.min(ra,rb)*1); rag.setAttribute('transform','translate('+rx.toFixed(2)+' '+ry.toFixed(2)+') rotate('+(sweep*12+20).toFixed(1)+')');
+      rustK=1-io(w);
+      if(t>11.4){ var sk=seg(t,11.5,12.5); show(hs,Math.sin(sk*Math.PI)); hs.setAttribute('x',(-38+sk*70).toFixed(2)); }
+    }else if(t<13.6){
+      k=io(seg(t,12.6,13.6)); setPick(mix(PB,PC,k)); stoneK=0; rustK=0;
+    }else if(t<21.8){
+      stoneK=0; rustK=0; var pc={x:PC.x,y:PC.y,r:PC.r,s:1};
+      // 3. 자루 결합 확인(망치로 두드리기)
+      if(t<16.6){
+        var mk=seg(t,13.6,14.1), mo=1-seg(t,16.1,16.6), taps=seg(t,14.1,16.1)*3, ph=taps%1, idx=Math.floor(taps);
+        var swing=idx<3?(ph<.6?io(ph/.6):1-io((ph-.6)/.4)):0, mr=lerp(-34,0,swing);
+        var mx=lerp(180,140.5,Math.min(mk,mo)*1)+(1-swing)*6;
+        show(mallet,Math.min(mk,mo)); mallet.setAttribute('transform','translate('+mx.toFixed(2)+' 78) rotate('+mr.toFixed(1)+' 40 0)');
+        if(idx<3&&ph>.55&&ph<.75){ pc.x-=(1-Math.abs(ph-.62)/.13)*1.2; }
+        if(idx<3&&ph>=.6&&ph<.95){ var rk=(ph-.6)/.35; show(ring,1-rk); ring.setAttribute('cx','141'); ring.setAttribute('cy','78'); ring.setAttribute('r',(3+rk*12).toFixed(2)); }
+      }
+      // 사포로 다듬기
+      if(t>16.6&&t<20){
+        var sa=seg(t,16.6,17), sb=1-seg(t,19.6,20), sw=seg(t,17,19.6), sx=88+Math.sin(sw*Math.PI*2*4)*18;
+        show(sand,Math.min(sa,sb)); sand.setAttribute('transform','translate('+sx.toFixed(2)+' '+(73.4-(1-Math.min(sa,sb))*14).toFixed(2)+')');
+        var sv=Math.cos(sw*Math.PI*2*4); if(sw>0&&sw<1&&Math.random()<.5) spawn(sx+(sv>0?-10:10)*Math.random(),73,(Math.random()-.5)*20,10+Math.random()*20,Math.random()<.5?'#b49a78':'#8a7356',1.4,.6+Math.random()*.4,120);
+      }
+      // 오일 바르고 윤기
+      if(t>20&&t<21.8){
+        var dk=seg(t,20,20.55); show(drop,dk<1?1:0); drop.setAttribute('transform','translate(88 '+lerp(22,70,dk*dk).toFixed(2)+')');
+        if(dk>=1&&t<20.8){ var rk2=seg(t,20.55,20.85); show(ring,(1-rk2)*.8); ring.setAttribute('cx','88'); ring.setAttribute('cy','74'); ring.setAttribute('r',(2+rk2*7).toFixed(2)); }
+        var shk=seg(t,20.6,21.7); show(hds,Math.sin(shk*Math.PI)); hds.setAttribute('x',(52+shk*70).toFixed(2));
+      }
+      setPick(pc);
+    }else{
+      k=io(seg(t,21.8,24)); setPick(mix(PC,poseA(75),k)); stoneK=k; rustK=io(seg(t,22.2,24)); prevPx=75;
+    }
+    stone.setAttribute('opacity',stoneK.toFixed(3)); stone.setAttribute('transform','translate(0 '+((1-stoneK)*26).toFixed(2)+')');
+    shadow.setAttribute('opacity',(.55+.35*stoneK).toFixed(3));
+    rust.setAttribute('opacity',(rustK*.95).toFixed(3));
+    stepP(dt);
+    raf=requestAnimationFrame(frame);
+  }
+  window.__faStart=function(){ if(!raf){ t0=0; raf=requestAnimationFrame(frame); } };
+  window.__faStop=function(){ cancelAnimationFrame(raf); raf=0; };
 })();
 </script>
 
