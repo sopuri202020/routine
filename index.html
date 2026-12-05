@@ -2302,8 +2302,8 @@ textarea.inp{min-height:88px;resize:vertical}
   function topY(x){ return 107.8-(x-36.5)*9.6/127+1; }
   function frame(now){
     if(!t0){ t0=now; last=now; }
-    var dt=Math.min(.05,(now-last)/1000); last=now;
-    var t=((now-t0)/1000)%T, p, k;
+    var dt=Math.min(.05,(now-last)/1000)*.7; last=now;
+    var t=((now-t0)/1000*.7)%T, p, k;
     show(glint,0); show(glow,0); show(star,0); show(rag,0); show(mallet,0); show(sand,0); show(drop,0); show(ring,0); show(hs,0); show(hds,0);
     var stoneK=1, rustK=1;
     if(t<6){
