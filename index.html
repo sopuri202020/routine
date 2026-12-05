@@ -2286,8 +2286,8 @@ textarea.inp{min-height:88px;resize:vertical}
   var pick=$('faPick'), stone=$('faStoneG'), shadow=$('faShadow'), hs=$('faHeadSheen'), hds=$('faHandleSheen'),
       rag=$('faRag'), glint=$('faGlint'), glow=$('faGlowE'), star=$('faStar'), mallet=$('faMallet'), sand=$('faSand'), drop=$('faDrop'), ring=$('faRing'), fx=$('faFx');
   var T=24, raf=0, t0=0, last=0;
-  // 불꽃: 캔버스에 분수처럼 그립니다(양 260, 높이 46, 퍼짐 14, 기울기 16, 중력 420, 꼬리 7, 튕김 28).
-  var SP={rate:260,height:46,spread:14,tilt:16,gravity:420,tail:7,bounce:28};
+  // 불꽃: 캔버스에 분수처럼 그립니다(양 150, 높이 46, 퍼짐 5, 기울기 28, 중력 420, 꼬리 7, 튕김 28).
+  var SP={rate:150,height:46,spread:5,tilt:28,gravity:420,tail:7,bounce:28};
   var cv=document.getElementById('faCv'), cx=cv?cv.getContext('2d'):null, parts=[], cvW=0, cvH=0, cvK=1, dpr=1;
   function cvSize(){ if(!cv) return; dpr=Math.min(3,window.devicePixelRatio||1); var r=cv.getBoundingClientRect(); cvW=r.width; cvH=r.height; cv.width=Math.round(cvW*dpr); cv.height=Math.round(cvH*dpr); cvK=Math.min(cvW/200,cvH/160); }
   function inStone(x){ return x>34&&x<166; }
