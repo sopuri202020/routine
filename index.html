@@ -2318,7 +2318,8 @@ textarea.inp{min-height:88px;resize:vertical}
         emitAcc+=dt*(95+110*sp)*Math.sin(Math.min(1,gk*10,(1-gk)*10)*Math.PI/2);
         while(emitAcc>=1){ emitAcc-=1;
           var dir=Math.random()<(.5+.42*lastDir)?1:-1, spd=.65+.35*sp;
-          spawn(px+dir*2,cy-.4,dir*(15+Math.random()*45)*spd,-(120+Math.random()*110)*spd,Math.random()<.5?'#ff7a00':'#ffc36b',.7+Math.random()*.6,.3+Math.random()*.35,340);
+          var an=dir*(4+Math.random()*50)*rad, vv=(170+Math.random()*140)*spd, vx0=Math.sin(an)*vv, vy0=-Math.cos(an)*vv, lead=.01+Math.random()*.02;
+          spawn(px+(Math.random()-.5)*4+vx0*lead,cy-.6+vy0*lead,vx0,vy0,Math.random()<.5?'#ff7a00':'#ffc36b',.7+Math.random()*.6,.3+Math.random()*.35,340);
         }
       }
       if(t>5.25){
