@@ -118,6 +118,11 @@ h1{
 .llist{list-style:none;margin:0;padding:0}
 .llist li{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid rgba(106,106,106,.3)}
 .llist .ld{flex:none;width:10px;height:10px;border-radius:50%}
+.llist .lh{flex:none;width:32px;height:36px;margin:-6px -6px -6px -8px;display:grid;place-items:center;color:var(--sub);touch-action:none;cursor:grab}
+.llist .lh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.llist li{background:var(--bg)}
+.llist li.drag{position:relative;z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.6);border-color:transparent;transition:none}
+.llist li.shift{transition:transform .18s ease}
 .llist .lm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .llist .ln{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .llist .lf{font-size:12px;color:var(--sub)}
@@ -1835,8 +1840,9 @@ textarea.inp{min-height:88px;resize:vertical}
   function renderList(){
     if(!listEl) return;
     var d=dkey(cur), future=d>dkey(new Date());
+    var ord={}; data.routines.forEach(function(r,i){ ord[r.id]=i; });
     var items=inst(d).sort(function(a,b){
-      return (a.time||'99:99').localeCompare(b.time||'99:99')||a.created-b.created;
+      return (a.time||'99:99').localeCompare(b.time||'99:99')||(ord[a.base||a.id]-ord[b.base||b.id])||a.created-b.created;
     });
     var h='<button class="radd" id="radd" type="button">'+PLUS+'<span>루틴 추가</span></button>';
     if(!items.length){
@@ -1982,7 +1988,7 @@ textarea.inp{min-height:88px;resize:vertical}
     if(!data.routines.length){ ul.innerHTML='<li class="lempty">아직 루틴이 없습니다.</li>'; return; }
     ul.innerHTML=data.routines.map(function(r){
       var ask=lAsk===r.id;
-      return '<li><i class="ld" style="background:'+r.color+'"></i><div class="lm"><span class="ln">'+esc(r.name)+'</span><span class="lf">'+esc((r.cat?r.cat+' · ':'')+freqText(r))+'</span></div>'
+      return '<li data-id="'+r.id+'"><span class="lh" aria-label="순서 바꾸기"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg></span><i class="ld" style="background:'+r.color+'"></i><div class="lm"><span class="ln">'+esc(r.name)+'</span><span class="lf">'+esc((r.cat?r.cat+' · ':'')+freqText(r))+'</span></div>'
         +'<div class="lb">'+(ask?'<button type="button" data-l="no">취소</button><button type="button" class="ldel" data-l="yes" data-id="'+r.id+'">삭제</button>'
                                :'<button type="button" class="ldel" data-l="ask" data-id="'+r.id+'">삭제</button>')+'</div></li>';
     }).join('');
@@ -1993,6 +1999,35 @@ textarea.inp{min-height:88px;resize:vertical}
     persist(); renderList();
   }
   $('listbtn').addEventListener('click',function(){ lAsk=null; renderL(); lEl.removeAttribute('inert'); lEl.classList.add('open'); });
+  // 손잡이(=)를 끌어서 순서를 바꿉니다.
+  (function(){
+    var ul=$('llist'), drag=null;
+    ul.addEventListener('pointerdown',function(e){
+      var h=e.target.closest('.lh'); if(!h) return;
+      var li=h.closest('li'), lis=[].slice.call(ul.children), i=lis.indexOf(li);
+      e.preventDefault(); h.setPointerCapture(e.pointerId);
+      var hgt=li.getBoundingClientRect().height;
+      drag={li:li,h:h,lis:lis,from:i,to:i,y0:e.clientY,hgt:hgt,id:e.pointerId};
+      li.classList.add('drag'); lis.forEach(function(x){ if(x!==li) x.classList.add('shift'); });
+    });
+    ul.addEventListener('pointermove',function(e){
+      if(!drag||e.pointerId!==drag.id) return;
+      var dy=e.clientY-drag.y0, n=drag.lis.length;
+      drag.li.style.transform='translateY('+dy+'px)';
+      var to=Math.max(0,Math.min(n-1,drag.from+Math.round(dy/drag.hgt)));
+      if(to!==drag.to){ drag.to=to;
+        drag.lis.forEach(function(x,j){ if(x===drag.li) return; var o=0;
+          if(to>drag.from&&j>drag.from&&j<=to) o=-drag.hgt; else if(to<drag.from&&j>=to&&j<drag.from) o=drag.hgt;
+          x.style.transform=o?'translateY('+o+'px)':''; }); }
+    });
+    function end(e){
+      if(!drag||e.pointerId!==drag.id) return;
+      var d=drag; drag=null;
+      if(d.to!==d.from){ var r=data.routines.splice(d.from,1)[0]; data.routines.splice(d.to,0,r); persist(); renderList(); }
+      renderL();
+    }
+    ul.addEventListener('pointerup',end); ul.addEventListener('pointercancel',end);
+  })();
   function closeL(){ lEl.classList.remove('open'); lEl.setAttribute('inert',''); lAsk=null; }
   $('lclose').addEventListener('click',closeL);
   $('llist').addEventListener('click',function(e){
