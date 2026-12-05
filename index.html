@@ -2318,16 +2318,16 @@ textarea.inp{min-height:88px;resize:vertical}
     if(t>=6&&t<13.2){
       // 1-2. 곡괭이를 들어 뒤집고, 반대쪽 날을 갈기
       flip=true; var t2=t-6;
-      if(t2<1.6){
+      if(t2<2.4){
         // 자루(봉)를 축으로 뒤집습니다: 머리가 자루를 중심으로 반대편으로 넘어갑니다.
-        k=io(t2/1.6); var fu=Math.min(1,t2/1.6), th;
+        k=io(t2/2.4); var fu=Math.min(1,t2/2.4), th;
         // 천천히 돌기 시작해 점점 빨라지고(가속), 다 돌면 살짝 넘쳤다가 멈춥니다.
         // 처음엔 천천히 → 점점 빨라지고(가속) → 끝에서 살짝 느려지며 멈춥니다.
-        var fr=Math.max(0,Math.min(1,(fu-.26)/.44)), FA=Math.PI/.704;
+        var fr=Math.max(0,Math.min(1,(fu-.15)/.7)), FA=Math.PI/.704;
         th=fr<.8?FA*fr*fr*fr:Math.PI-(3*FA*.64)*(1-fr)*(1-fr)/(2*.2);
         var fp=poseA(75); fp.f=Math.cos(th); fp.y-=Math.sin(k*Math.PI)*10; fp.x-=Math.sin(k*Math.PI)*4; setPick(fp); prevPx=75;
       }else{
-        var gk2=seg(t2,1.8,6.4), px2=75+21*Math.sin(gk2*Math.PI*2*3.5)*Math.sin(Math.min(1,gk2*6,(1-gk2)*6)*Math.PI/2);
+        var gk2=seg(t2,2.55,6.4), px2=75+21*Math.sin(gk2*Math.PI*2*3.5)*Math.sin(Math.min(1,gk2*6,(1-gk2)*6)*Math.PI/2);
         var p2=poseA(px2); p2.f=-1; p2.r+=Math.sin(gk2*Math.PI*7)*1.2; setPick(p2);
         var v2=(px2-prevPx)/Math.max(dt,.001); prevPx=px2; var cy2=topY(px2);
         if(Math.abs(v2)>12&&t2<6.4){ var n2=Math.random()<Math.min(1,Math.abs(v2)/40)?2:0;
