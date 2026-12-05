@@ -22,6 +22,8 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%}
+:root{padding-bottom:0!important}
+@supports (height:100dvh){html,body{height:100dvh}}
 [hidden]{display:none !important}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{
@@ -393,6 +395,15 @@ h1{
 .rnin{width:100%;box-sizing:border-box;background:transparent;border:1px solid rgba(106,106,106,.7);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;color:var(--fg);-webkit-appearance:none;appearance:none}
 .rnin:focus{outline:none;border-color:var(--accent)}
 .rnin::placeholder{color:var(--sub)}
+.rsw{flex:0 0 100%;display:flex;align-items:center;gap:10px;padding-left:36px;margin-top:-4px}
+.rswb{appearance:none;-webkit-appearance:none;flex:none;width:30px;height:30px;margin:0;padding:0;border:1px solid rgba(106,106,106,.7);border-radius:50%;background:transparent;color:var(--fg);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.rswb svg{width:13px;height:13px;fill:currentColor}
+.rswb.on{border-color:var(--accent);color:var(--accent)}
+.rswb:disabled{opacity:.35}
+.rswt{font:500 15px var(--mono);color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.rswt.on{color:var(--fg)}
+.rswr{appearance:none;-webkit-appearance:none;margin:0 0 0 auto;padding:4px 10px;border:1px solid rgba(106,106,106,.5);border-radius:10px;background:transparent;color:var(--sub);font:inherit;font-size:12px;cursor:pointer}
+.dpw{color:var(--accent)}
 .dpm{display:block;margin-top:3px;font-size:12px;color:var(--sub);line-height:1.4}
 .rchk{
   appearance:none;-webkit-appearance:none;flex:none;position:relative;width:24px;height:24px;padding:0;
@@ -776,6 +787,9 @@ textarea.inp{min-height:88px;resize:vertical}
         <div class="inl" id="f-trow"><span>하루 목표</span><input class="inp" id="f-target" type="number" inputmode="numeric" min="2" max="999" aria-label="하루 목표 횟수"><span class="arr"><button type="button" data-step="1" aria-label="목표 1회 늘리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-step="-1" aria-label="목표 1회 줄이기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span><input class="inp unit" id="f-unit" maxlength="4" placeholder="회" aria-label="단위"></div>
         <p class="hint">하루에 여러 번 하는 루틴입니다. 목표 횟수를 채우면 완료됩니다. 단위는 잔, 시간처럼 바꿀 수 있습니다.</p></div>
 
+      <div class="fld"><div class="swrow"><span class="flab" id="lab-sw">스톱워치</span><button class="switch" id="sw-sw" type="button" role="switch" data-a="sw-sw" aria-checked="false" aria-labelledby="lab-sw"></button></div>
+        <p class="hint">켜면 루틴 아래에 스톱워치가 생겨 공부나 운동한 시간을 잴 수 있습니다.</p></div>
+
       <div class="fld"><label class="flab" for="f-memo">메모</label><textarea class="inp" id="f-memo" maxlength="500" placeholder="필요한 내용을 적어 두세요."></textarea></div>
 
       <p class="ferr" id="f-err" role="alert" hidden></p>
@@ -1008,6 +1022,7 @@ textarea.inp{min-height:88px;resize:vertical}
         var dot=document.createElement('span'); dot.className='dpd'; dot.style.background=r.color||'#6a6a6a';
         var nm=document.createElement('span'); nm.className='dpn'; nm.textContent=r.name+(r.moved?' (옮김)':'');
         if(r.note){ var sm=document.createElement('span'); sm.className='dpm'; sm.textContent=r.note; nm.appendChild(sm); }
+        if(r.sw&&r.sw!=='0분'){ var sw2=document.createElement('span'); sw2.className='dpm dpw'; sw2.textContent='측정 '+r.sw; nm.appendChild(sw2); }
         var st=document.createElement('span'); st.className='dps';
         st.textContent=fut?'예정':r.counted?r.c+' / '+r.g+r.u:(r.done?'완료':'미완료');
         li.appendChild(dot); li.appendChild(nm); li.appendChild(st); ul.appendChild(li);
@@ -1696,6 +1711,31 @@ textarea.inp{min-height:88px;resize:vertical}
     else if(notes[d]){ delete notes[d][id]; if(!Object.keys(notes[d]).length) delete notes[d]; }
     try{ localStorage.setItem(NK,JSON.stringify(notes)); }catch(err){}
   }
+  var SWK='routine-app-sw-v1', sw={};
+  try{ sw=JSON.parse(localStorage.getItem(SWK)||'{}')||{}; }catch(err){ sw={}; }
+  function swRec(id,d){ return (sw[d]&&sw[d][id])||null; }
+  function swMs(id,d){ var x=swRec(id,d); if(!x) return 0; return (x.ms||0)+(x.run?Math.max(0,Date.now()-x.run):0); }
+  function swSave(){ try{ localStorage.setItem(SWK,JSON.stringify(sw)); }catch(err){} }
+  function swToggle(id,d){
+    if(!sw[d]) sw[d]={}; var x=sw[d][id]||(sw[d][id]={ms:0,run:null});
+    if(x.run){ x.ms=(x.ms||0)+Math.max(0,Date.now()-x.run); x.run=null; } else x.run=Date.now();
+    swSave();
+  }
+  function swReset(id,d){ var x=swRec(id,d); if(!x) return; delete sw[d][id]; if(!Object.keys(sw[d]).length) delete sw[d]; swSave(); }
+  function swFmt(ms){ var t=Math.floor(ms/1000), h=Math.floor(t/3600), m=Math.floor(t%3600/60), sc=t%60; return h+':'+(m<10?'0':'')+m+':'+(sc<10?'0':'')+sc; }
+  function swText(ms){ var m=Math.round(ms/60000); if(ms>0&&m<1) return '1분 미만'; var h=Math.floor(m/60); return (h?h+'시간 ':'')+(m%60||!h?m%60+'분':''); }
+  setInterval(function(){
+    if(!listEl) return;
+    listEl.querySelectorAll('.rswt[data-run="1"]').forEach(function(el){ el.textContent=swFmt(swMs(el.dataset.id,el.dataset.k)); });
+  },500);
+  var PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>', PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z"/></svg>';
+  function swHtml(r,d,future){
+    if(!r.timer) return '';
+    var x=swRec(r.id,d), run=!!(x&&x.run), ms=swMs(r.id,d), dis=future?' disabled':'';
+    return '<div class="rsw"><button class="rswb'+(run?' on':'')+'" type="button" data-act="sw" data-id="'+r.id+'" aria-label="스톱워치 '+(run?'멈추기':'시작')+'"'+dis+'>'+(run?PAUSE:PLAY)+'</button>'
+      +'<span class="rswt'+(run?' on':'')+'" data-id="'+r.id+'" data-k="'+d+'" data-run="'+(run?1:0)+'">'+swFmt(ms)+'</span>'
+      +(ms&&!run?'<button class="rswr" type="button" data-act="swr" data-id="'+r.id+'">초기화</button>':'')+'</div>';
+  }
   function rowHtml(r,d,future){
     var c=cnt(r,d), dn=isDone(r,d), dis=future?' disabled':'';
     var meta=[];
@@ -1708,6 +1748,7 @@ textarea.inp{min-height:88px;resize:vertical}
       +(r.memo?'<span class="rmemo">'+esc(r.memo)+'</span>':'')+'</div>'
       +(r.counted?'<div class="rstep"><button type="button" data-act="dec" data-id="'+r.id+'" aria-label="1회 줄이기"'+dis+'>−</button><span class="rcount"><b>'+c+'</b>/'+r.target+esc(r.unit||'회')+'</span><button type="button" data-act="inc" data-id="'+r.id+'" aria-label="1회 늘리기"'+dis+'>+</button></div>':'')
       +'<button class="rmore" type="button" data-act="edit" data-id="'+r.id+'" aria-label="'+esc(r.name)+' 수정">'+DOTS+'</button>'
+      +swHtml(r,d,future)
       +(noteOpen===d+'|'+r.id
         ?'<div class="rnote"><input class="rnin" data-id="'+r.id+'" maxlength="80" enterkeyhint="done" placeholder="세부 내용을 적어보세요 (예: 1L 마시기)" aria-label="'+esc(r.name)+' 세부 내용" value="'+esc(noteOf(r.id,d))+'"></div>'
         :(noteOf(r.id,d)?'<div class="rnote"><span class="rnt">'+esc(noteOf(r.id,d))+'</span></div>':''))
@@ -1765,7 +1806,7 @@ textarea.inp{min-height:88px;resize:vertical}
   }
   window.__rate=rateFor;
   window.__dayLog=function(k){
-    return inst(k).map(function(r){ return {name:r.name,color:r.color,c:cnt(r,k),g:goal(r),u:r.unit||'회',note:noteOf(r.id,k),counted:!!r.counted,done:isDone(r,k),moved:!!r.moved}; });
+    return inst(k).map(function(r){ return {name:r.name,color:r.color,c:cnt(r,k),g:goal(r),u:r.unit||'회',note:noteOf(r.id,k),sw:r.timer||swMs(r.id,k)?swText(swMs(r.id,k)):'',counted:!!r.counted,done:isDone(r,k),moved:!!r.moved}; });
   };
   window.__minYear=function(){
     var y=new Date().getFullYear();
@@ -1838,6 +1879,8 @@ textarea.inp{min-height:88px;resize:vertical}
     else if(a==='toggle'&&r){ setCnt(r,d,isDone(r,d)?0:goal(r)); }
     else if(a==='inc'&&r){ setCnt(r,d,cnt(r,d)+1); }
     else if(a==='dec'&&r){ setCnt(r,d,cnt(r,d)-1); }
+    else if(a==='sw'&&r){ swToggle(r.id,d); renderList(); }
+    else if(a==='swr'&&r){ swReset(r.id,d); renderList(); }
   });
 
   // ---- 루틴 목록 (삭제) ----
@@ -1943,6 +1986,7 @@ textarea.inp{min-height:88px;resize:vertical}
     $('f-trow').hidden=!F.counted;
     $('sw-time').setAttribute('aria-checked',String(F.hasTime));
     $('sw-count').setAttribute('aria-checked',String(F.counted));
+    $('sw-sw').setAttribute('aria-checked',String(F.timer));
     sheetEl.querySelectorAll('[data-a=freq]').forEach(function(b){ b.setAttribute('aria-checked',String(b.dataset.v===F.type)); });
     sheetEl.querySelectorAll('[data-a=color]').forEach(function(b){ b.setAttribute('aria-checked',String(b.dataset.v===F.color)); });
     $('f-del').hidden=!F.id;
@@ -1956,8 +2000,8 @@ textarea.inp{min-height:88px;resize:vertical}
   }
   function openSheet(id){
     var r=id?findR(id):null;
-    F=r?{id:r.id,color:r.color,type:r.freq.type,scope:'one',days:r.freq.days.slice(),mdays:(r.freq.mdays||[]).slice(),hasTime:!!r.time,hasEnd:!!r.end,counted:r.counted,del:false}
-       :{id:null,color:COLORS[5],type:'daily',days:[],mdays:[],scope:'one',hasTime:false,hasEnd:false,counted:false,del:false};
+    F=r?{id:r.id,color:r.color,type:r.freq.type,scope:'one',days:r.freq.days.slice(),mdays:(r.freq.mdays||[]).slice(),hasTime:!!r.time,hasEnd:!!r.end,counted:r.counted,timer:!!r.timer,del:false}
+       :{id:null,color:COLORS[5],type:'daily',days:[],mdays:[],scope:'one',hasTime:false,hasEnd:false,counted:false,timer:false,del:false};
     F.mvFrom=(id&&String(id).split('~')[1])||null; F.delta=0; F.adelta=0;
     var mvx=(r&&F.mvFrom)?(r.moves||[]).filter(function(m){ return m.from===F.mvFrom; })[0]:null;
     F.src=mvx?mvx.to:(r&&(r.shifts||[]).length?(srcDate(r,dkey(cur))||dkey(cur)):dkey(cur));
@@ -2007,7 +2051,7 @@ textarea.inp{min-height:88px;resize:vertical}
     var r={
       id:old?old.id:uid(), name:name, cat:$('f-cat').value.trim().slice(0,12), color:F.color,
       freq:{type:F.type,n:(n>=2&&n<=365)?n:3,days:F.days.slice().sort(function(a,b){ return a-b; }),mdays:F.mdays.slice().sort(function(a,b){ return a-b; })},
-      start:start, end:end, time:time, counted:F.counted, target:F.counted?target:(old?old.target:8), unit:($('f-unit').value.trim().slice(0,4)||'회'),
+      start:start, end:end, time:time, counted:F.counted, timer:!!F.timer, target:F.counted?target:(old?old.target:8), unit:($('f-unit').value.trim().slice(0,4)||'회'),
       memo:$('f-memo').value.trim(), created:old?old.created:Date.now(), shifts:old?(old.shifts||[]):[], moves:old?(old.moves||[]):[]
     };
     if(old) data.routines[data.routines.indexOf(old)]=r; else data.routines.push(r);
@@ -2051,6 +2095,7 @@ textarea.inp{min-height:88px;resize:vertical}
     else if(a==='sw-time') F.hasTime=!F.hasTime;
     else if(a==='sw-end') F.hasEnd=!F.hasEnd;
     else if(a==='sw-count') F.counted=!F.counted;
+    else if(a==='sw-sw') F.timer=!F.timer;
     else if(a==='cat'){ $('f-cat').value=b.dataset.v; return; }
     else if(a==='del-ask') F.del=true;
     else if(a==='del-no') F.del=false;
