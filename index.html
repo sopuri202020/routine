@@ -23,7 +23,9 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 :root{padding-bottom:0!important}
-@supports (height:100dvh){html,body{height:100dvh}}
+@supports (height:100dvh){html{height:100dvh}}
+html,body{overflow:hidden;overscroll-behavior:none}
+body{position:relative}
 [hidden]{display:none !important}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{
@@ -346,7 +348,7 @@ h1{
 .c-dot.last{fill:var(--accent)}
 
 .dock{
-  position:relative;padding-top:6px;padding-bottom:12px;
+  position:relative;padding-top:6px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
 }
