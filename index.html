@@ -2311,9 +2311,9 @@ textarea.inp{min-height:88px;resize:vertical}
   function frame(now){
     if(!t0){ t0=now; last=now; }
     var dt=Math.min(.05,(now-last)/1000)*.7; last=now;
-    var u=((now-t0)/1000*.7)%(T+3.66), t, p, k;
-    // 숫돌 가는 구간만 1.4배 느리게 재생합니다(왕복 횟수는 그대로).
-    if(u<.3) t=u; else if(u<7.16) t=.3+(u-.3)/1.4; else if(u<10.11) t=u-1.96; else if(u<16.06) t=8.15+(u-10.11)/1.4; else t=u-3.66;
+    var u=((now-t0)/1000*.7)%(T+7.32), t, p, k;
+    // 숫돌 가는 구간만 1.8배 느리게 재생합니다(왕복 횟수는 그대로).
+    if(u<.3) t=u; else if(u<9.12) t=.3+(u-.3)/1.8; else if(u<12.07) t=u-3.92; else if(u<19.72) t=8.15+(u-12.07)/1.8; else t=u-7.32;
     show(glint,0); show(glow,0); show(star,0); show(rag,0); show(mallet,0); show(sand,0); show(drop,0); show(ring,0); show(hs,0); show(hds,0);
     var stoneK=1, rustK=1;
     var flip=false;
