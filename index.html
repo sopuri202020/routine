@@ -747,17 +747,20 @@ textarea.inp{min-height:88px;resize:vertical}
 <g id="faStoneG">
  <path d="M26 128H174L170 136Q169 138 166 138H34Q31 138 30 136Z" fill="#161616" stroke="#454545" stroke-width="1.2" stroke-linejoin="round"/>
  <path d="M38 138V142M162 138V142" stroke="#454545" stroke-width="3" stroke-linecap="round"/>
- <path d="M48 101H152Q154 101 154.6 103L166 125.5Q167 128 164 128H36Q33 128 34 125.5L45.4 103Q46 101 48 101Z" fill="#1e1e1e" stroke="#454545" stroke-width="1.2" stroke-linejoin="round"/>
- <path d="M48 101H152Q154 101 154.6 103L155.4 104.6H44.6L45.4 103Q46 101 48 101Z" fill="#333"/>
- <path d="M44.6 104.6H155.4" stroke="#454545" stroke-width=".8"/>
- <path d="M52 117h20M88 121h18M120 116h22M64 123h10" stroke="#2e2e2e" stroke-width="1.4" stroke-linecap="round"/>
- <path d="M147 107l3 2.5-2.5 2" fill="none" stroke="#2e2e2e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M34 110.5Q34 108 36.5 107.8L163.5 98.2Q166 98 166 100.5V126Q166 128 164 128H36Q34 128 34 126Z" fill="#1e1e1e" stroke="#454545" stroke-width="1.2" stroke-linejoin="round"/>
+ <path d="M34 110.5Q34 108 36.5 107.8L163.5 98.2Q166 98 166 100.5V104.2L34 114.2Z" fill="#333"/>
+ <path d="M34 114.2L166 104.2" stroke="#454545" stroke-width=".8"/>
+ <path d="M46 121h20M84 123h18M116 117h24M60 125h10" stroke="#2e2e2e" stroke-width="1.4" stroke-linecap="round"/>
+ <path d="M150 110l3 2.5-2.5 2" fill="none" stroke="#2e2e2e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g id="faPick">
  <rect x="-4.6" y="-70" width="9.2" height="88" rx="4.3" fill="url(#faWood)" stroke="#2e2218" stroke-width="1"/>
  <path d="M-2.6 -64V10M1.2 -66V12" stroke="#3e2d1e" stroke-width=".5" opacity=".6" fill="none"/>
  <path d="M-4.4 -60H4.4M-4.4 -55.5H4.4" stroke="#b9b2a6" stroke-width="1.3"/>
  <path d="M-34 -8C-22 18 22 18 34 -8C22 2 -22 2 -34 -8Z" fill="url(#faSteel)" stroke="#5a6068" stroke-width="1.1" stroke-linejoin="round"/>
+ <path id="faGlowE" d="M34 -8C22 18 -22 18 -34 -8" pathLength="100" fill="none" stroke="#ffd9a8" stroke-width="4" stroke-linecap="round" stroke-dasharray="18 200" stroke-dashoffset="18" opacity="0" filter="url(#faBlur)"/>
+ <path id="faGlint" d="M34 -8C22 18 -22 18 -34 -8" pathLength="100" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="14 200" stroke-dashoffset="14" opacity="0"/>
+ <path id="faStar" d="M-34 -14Q-33.4 -8.6 -28 -8Q-33.4 -7.4 -34 -2Q-34.6 -7.4 -40 -8Q-34.6 -8.6 -34 -14Z" fill="#fff" opacity="0"/>
  <rect id="faHeadSheen" x="-10" y="-14" width="10" height="34" fill="url(#faSheen)" clip-path="url(#faHeadClip)" opacity="0"/>
  <path d="M-34 -8C-22 2 22 2 34 -8" fill="none" stroke="#fff" stroke-width=".7" opacity=".8"/>
 </g>
@@ -2279,7 +2282,7 @@ textarea.inp{min-height:88px;resize:vertical}
   var NS='http://www.w3.org/2000/svg', svg=document.getElementById('fanim'); if(!svg) return;
   var $=function(id){ return document.getElementById(id); };
   var pick=$('faPick'), stone=$('faStoneG'), shadow=$('faShadow'), hs=$('faHeadSheen'), hds=$('faHandleSheen'),
-      rag=$('faRag'), mallet=$('faMallet'), sand=$('faSand'), drop=$('faDrop'), ring=$('faRing'), fx=$('faFx');
+      rag=$('faRag'), glint=$('faGlint'), glow=$('faGlowE'), star=$('faStar'), mallet=$('faMallet'), sand=$('faSand'), drop=$('faDrop'), ring=$('faRing'), fx=$('faFx');
   var T=24, raf=0, t0=0, last=0;
   var pool=[]; for(var i=0;i<46;i++){ var l=document.createElementNS(NS,'line'); l.setAttribute('stroke-linecap','round'); l.setAttribute('opacity','0'); fx.appendChild(l); pool.push({el:l,life:0}); }
   function spawn(x,y,vx,vy,col,w,life,g){ for(var i=0;i<pool.length;i++){ var p=pool[i]; if(p.life<=0){ p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.c=col;p.w=w;p.life=p.max=life;p.g=g; p.el.setAttribute('stroke',col); p.el.setAttribute('stroke-width',w); return; } } }
@@ -2296,12 +2299,12 @@ textarea.inp{min-height:88px;resize:vertical}
   function setPick(p){ pick.setAttribute('transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+') rotate('+p.r.toFixed(2)+') scale('+p.s.toFixed(3)+')'); }
   function show(el,o){ el.setAttribute('opacity',o.toFixed(3)); }
   var prevPx=75;
-  function topY(x){ return 102.2; }
+  function topY(x){ return 107.8-(x-36.5)*9.6/127+1; }
   function frame(now){
     if(!t0){ t0=now; last=now; }
     var dt=Math.min(.05,(now-last)/1000); last=now;
     var t=((now-t0)/1000)%T, p, k;
-    show(rag,0); show(mallet,0); show(sand,0); show(drop,0); show(ring,0); show(hs,0); show(hds,0);
+    show(glint,0); show(glow,0); show(star,0); show(rag,0); show(mallet,0); show(sand,0); show(drop,0); show(ring,0); show(hs,0); show(hds,0);
     var stoneK=1, rustK=1;
     if(t<6){
       // 1. 숫돌에 날 갈기
@@ -2313,7 +2316,11 @@ textarea.inp{min-height:88px;resize:vertical}
         var dir=v>0?-1:1, n=Math.random()<sp?2:0;
         for(var j=0;j<n;j++){ spawn(px+dir*2,cy-.4,dir*(35+Math.random()*80),-(35+Math.random()*85),Math.random()<.5?'#ff7a00':'#ffc36b',.8+Math.random()*.6,.22+Math.random()*.32,340); }
       }
-      if(t>5.2){ show(hs,Math.sin(seg(t,5.2,6)*Math.PI)); hs.setAttribute('x',(-38+seg(t,5.2,6)*70).toFixed(2)); }
+      if(t>5.25){
+        var gq=seg(t,5.25,5.75), off=(14-gq*114).toFixed(2);
+        if(gq<1){ show(glint,1); show(glow,.9); glint.setAttribute('stroke-dashoffset',off); glow.setAttribute('stroke-dashoffset',(18-gq*118).toFixed(2)); }
+        var sq=seg(t,5.65,6); if(sq>0&&sq<1){ var sc=Math.sin(sq*Math.PI); show(star,sc); star.setAttribute('transform','translate(-34 -8) scale('+(.4+sc*.9).toFixed(2)+') rotate('+(sq*90).toFixed(1)+') translate(34 8)'); }
+      }
     }else if(t<7.2){
       k=io(seg(t,6,7.2)); setPick(mix(poseA(75),PB,k)); stoneK=1-k;
     }else if(t<12.6){
@@ -2335,8 +2342,9 @@ textarea.inp{min-height:88px;resize:vertical}
       // 3. 자루 결합 확인(망치로 두드리기)
       if(t<16.6){
         var mk=seg(t,13.6,14.1), mo=1-seg(t,16.1,16.6), taps=seg(t,14.1,16.1)*3, ph=taps%1, idx=Math.floor(taps);
-        var swing=idx<3?(ph<.6?io(ph/.6):1-io((ph-.6)/.4)):0, mr=lerp(-34,0,swing);
-        var mx=lerp(180,140.5,Math.min(mk,mo)*1)+(1-swing)*6;
+        var swing=idx<3?(ph<.6?Math.pow(ph/.6,2.2):1-io((ph-.6)/.4)):0, mr=lerp(72,0,swing);
+        var mx=lerp(176,140.5,io(Math.min(mk,mo)));
+        if(mk<1||mo<1) mr=lerp(72,mr,Math.min(mk,mo));
         show(mallet,Math.min(mk,mo)); mallet.setAttribute('transform','translate('+mx.toFixed(2)+' 78) rotate('+mr.toFixed(1)+' 40 0)');
         if(idx<3&&ph>.55&&ph<.75){ pc.x-=(1-Math.abs(ph-.62)/.13)*1.2; }
         if(idx<3&&ph>=.6&&ph<.95){ var rk=(ph-.6)/.35; show(ring,1-rk); ring.setAttribute('cx','141'); ring.setAttribute('cy','78'); ring.setAttribute('r',(3+rk*12).toFixed(2)); }
