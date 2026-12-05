@@ -2284,7 +2284,7 @@ textarea.inp{min-height:88px;resize:vertical}
   var pick=$('faPick'), stone=$('faStoneG'), shadow=$('faShadow'), hs=$('faHeadSheen'), hds=$('faHandleSheen'),
       rag=$('faRag'), glint=$('faGlint'), glow=$('faGlowE'), star=$('faStar'), mallet=$('faMallet'), sand=$('faSand'), drop=$('faDrop'), ring=$('faRing'), fx=$('faFx');
   var T=24, raf=0, t0=0, last=0;
-  var pool=[]; for(var i=0;i<110;i++){ var l=document.createElementNS(NS,'line'); l.setAttribute('stroke-linecap','round'); l.setAttribute('opacity','0'); fx.appendChild(l); pool.push({el:l,life:0}); }
+  var pool=[]; for(var i=0;i<260;i++){ var l=document.createElementNS(NS,'line'); l.setAttribute('stroke-linecap','round'); l.setAttribute('opacity','0'); fx.appendChild(l); pool.push({el:l,life:0}); }
   function spawn(x,y,vx,vy,col,w,life,g){ for(var i=0;i<pool.length;i++){ var p=pool[i]; if(p.life<=0){ p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.c=col;p.w=w;p.life=p.max=life;p.g=g; p.el.setAttribute('stroke',col); p.el.setAttribute('stroke-width',w); return; } } }
   function stepP(dt){ pool.forEach(function(p){ if(p.life<=0) return; p.life-=dt; p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; var k=Math.max(0,p.life/p.max), tl=p.g>200?.035:.012;
     p.el.setAttribute('x1',p.x.toFixed(2)); p.el.setAttribute('y1',p.y.toFixed(2)); p.el.setAttribute('x2',(p.x-p.vx*tl).toFixed(2)); p.el.setAttribute('y2',(p.y-p.vy*tl).toFixed(2)); p.el.setAttribute('opacity',(k).toFixed(2)); if(p.life<=0) p.el.setAttribute('opacity','0'); }); }
@@ -2314,11 +2314,11 @@ textarea.inp{min-height:88px;resize:vertical}
       var sp=Math.min(1,Math.abs(v)/70), cy=topY(px);
       // 갈리는 동안 끊기지 않게 일정한 비율로 계속 튀깁니다(빠를수록 많이).
       if(gk>0&&gk<1){
-        if(Math.abs(v)>4) lastDir=v>0?-1:1;
-        emitAcc+=dt*(26+70*sp)*Math.sin(Math.min(1,gk*10,(1-gk)*10)*Math.PI/2);
+        lastDir+=((v>0?-1:v<0?1:lastDir)-lastDir)*Math.min(1,dt*9);
+        emitAcc+=dt*(95+110*sp)*Math.sin(Math.min(1,gk*10,(1-gk)*10)*Math.PI/2);
         while(emitAcc>=1){ emitAcc-=1;
-          var dir=Math.random()<.85?lastDir:-lastDir, spd=.55+.45*sp;
-          spawn(px+dir*2,cy-.4,dir*(30+Math.random()*80)*spd,-(30+Math.random()*80)*spd,Math.random()<.5?'#ff7a00':'#ffc36b',.8+Math.random()*.6,.22+Math.random()*.3,340);
+          var dir=Math.random()<(.5+.42*lastDir)?1:-1, spd=.65+.35*sp;
+          spawn(px+dir*2,cy-.4,dir*(30+Math.random()*80)*spd,-(30+Math.random()*80)*spd,Math.random()<.5?'#ff7a00':'#ffc36b',.7+Math.random()*.6,.3+Math.random()*.35,340);
         }
       }
       if(t>5.25){
