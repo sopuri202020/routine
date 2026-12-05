@@ -1341,9 +1341,10 @@ textarea.inp{min-height:88px;resize:vertical}
   function addCollected(n){ col[n]=(col[n]||0)+1; try{ localStorage.setItem(CK,JSON.stringify(col)); }catch(err){} renderCollection(); }
   var OK='routine-app-ore-v1', oreSel='', oreSlot=document.getElementById('oreslot'), oreSheet=document.getElementById('oresheet'), oreList=document.getElementById('olist'), EMPTY=oreSlot.innerHTML, DASH='<svg viewBox="0 0 80 80" aria-hidden="true"><rect x="1" y="1" width="78" height="78" rx="25" stroke-dasharray="9 7"/></svg>';
   try{ oreSel=localStorage.getItem(OK)||''; }catch(err){}
-  function owned(id){ return (inv[id]||0)>0; }
+  function owned(id){ return !!inv&&(inv[id]||0)>0; }
   function oreById(id){ for(var i=0;i<ORES.length;i++){ if(ORES[i].id===id) return ORES[i]; } return null; }
   function renderOreSlot(){
+    if(!inv) return;
     if(oreSel&&!owned(oreSel)) oreSel='';
     var o=oreById(oreSel);
     oreSlot.innerHTML=o?DASH+oreSvg(o):EMPTY;
@@ -1386,6 +1387,7 @@ textarea.inp{min-height:88px;resize:vertical}
   try{ inv=JSON.parse(localStorage.getItem(IK)||'{}')||{}; }catch(err){ inv={}; }
   try{ grants=JSON.parse(localStorage.getItem(GK)||'{}')||{}; }catch(err){ grants={}; }
   function saveInv(){ try{ localStorage.setItem(IK,JSON.stringify(inv)); }catch(err){} }
+  renderOreSlot();
   window.__grantOre=function(key){
     if(grants[key]) return null;
     var r=Math.random()*OW.reduce(function(a,b){ return a+b; },0), acc=0, o=ORES[0];
