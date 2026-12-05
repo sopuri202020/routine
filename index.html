@@ -2323,7 +2323,7 @@ textarea.inp{min-height:88px;resize:vertical}
         k=io(t2/1.6); var fu=Math.min(1,t2/1.6), th;
         // 천천히 돌기 시작해 점점 빨라지고(가속), 다 돌면 살짝 넘쳤다가 멈춥니다.
         // 처음엔 천천히 → 점점 빨라지고(가속) → 끝에서 살짝 느려지며 멈춥니다.
-        var fr=Math.max(0,Math.min(1,(fu-.3)/.3125)), FA=Math.PI/.704;
+        var fr=Math.max(0,Math.min(1,(fu-.26)/.44)), FA=Math.PI/.704;
         th=fr<.8?FA*fr*fr*fr:Math.PI-(3*FA*.64)*(1-fr)*(1-fr)/(2*.2);
         var fp=poseA(75); fp.f=Math.cos(th); fp.y-=Math.sin(k*Math.PI)*10; fp.x-=Math.sin(k*Math.PI)*4; setPick(fp); prevPx=75;
       }else{
