@@ -747,23 +747,17 @@ textarea.inp{min-height:88px;resize:vertical}
 <g id="faStoneG">
  <path d="M26 128H174L170 136Q169 138 166 138H34Q31 138 30 136Z" fill="#161616" stroke="#454545" stroke-width="1.2" stroke-linejoin="round"/>
  <path d="M38 138V142M162 138V142" stroke="#454545" stroke-width="3" stroke-linecap="round"/>
- <path d="M34 109L40 101Q100 111 160 101L166 109L163 126Q162 128 159 128H41Q38 128 37 126Z" fill="#1e1e1e" stroke="#454545" stroke-width="1.2" stroke-linejoin="round"/>
- <path d="M40 101Q100 111 160 101L163 104.5Q100 114.5 37 104.5Z" fill="#333"/>
- <path d="M34 109L37 104.5M166 109L163 104.5" stroke="#454545" stroke-width="1"/>
- <path d="M37 104.5Q100 114.5 163 104.5" fill="none" stroke="#454545" stroke-width=".8"/>
- <path d="M44 119h22M84 123h18M118 118h28M58 124h10" stroke="#2e2e2e" stroke-width="1.4" stroke-linecap="round"/>
- <path d="M148 109l3 2.5-2.5 2" fill="none" stroke="#2e2e2e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M48 101H152Q154 101 154.6 103L166 125.5Q167 128 164 128H36Q33 128 34 125.5L45.4 103Q46 101 48 101Z" fill="#1e1e1e" stroke="#454545" stroke-width="1.2" stroke-linejoin="round"/>
+ <path d="M48 101H152Q154 101 154.6 103L155.4 104.6H44.6L45.4 103Q46 101 48 101Z" fill="#333"/>
+ <path d="M44.6 104.6H155.4" stroke="#454545" stroke-width=".8"/>
+ <path d="M52 117h20M88 121h18M120 116h22M64 123h10" stroke="#2e2e2e" stroke-width="1.4" stroke-linecap="round"/>
+ <path d="M147 107l3 2.5-2.5 2" fill="none" stroke="#2e2e2e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g id="faPick">
  <rect x="-4.6" y="-70" width="9.2" height="88" rx="4.3" fill="url(#faWood)" stroke="#2e2218" stroke-width="1"/>
  <path d="M-2.6 -64V10M1.2 -66V12" stroke="#3e2d1e" stroke-width=".5" opacity=".6" fill="none"/>
  <path d="M-4.4 -60H4.4M-4.4 -55.5H4.4" stroke="#b9b2a6" stroke-width="1.3"/>
  <path d="M-34 -8C-22 18 22 18 34 -8C22 2 -22 2 -34 -8Z" fill="url(#faSteel)" stroke="#5a6068" stroke-width="1.1" stroke-linejoin="round"/>
- <g id="faRust" clip-path="url(#faHeadClip)">
-  <path d="M-21 3c2-2 5-1 5 1s-2 4-5 3-2-2 0-4z" fill="#9a4f1c"/><path d="M-8 7c1.6-1.4 4-1 4.6.4s-1 3-3.2 2.8-2.6-2-1.4-3.2z" fill="#a85a22"/>
-  <path d="M7 4.5c2.4-1.6 5.6-.6 5.6 1.6s-3 3.4-5.2 2.4-2.2-2.6-.4-4z" fill="#8c4416"/><path d="M20 .5c1.6-.8 3.6.2 3.2 1.8s-2.6 2-3.6 1-1-2.2.4-2.8z" fill="#a0521e"/>
-  <circle cx="-1" cy="9.5" r="1.2" fill="#9a4f1c"/><circle cx="-27" cy="-1" r="1" fill="#a0521e"/>
- </g>
  <rect id="faHeadSheen" x="-10" y="-14" width="10" height="34" fill="url(#faSheen)" clip-path="url(#faHeadClip)" opacity="0"/>
  <path d="M-34 -8C-22 2 22 2 34 -8" fill="none" stroke="#fff" stroke-width=".7" opacity=".8"/>
 </g>
@@ -2284,7 +2278,7 @@ textarea.inp{min-height:88px;resize:vertical}
 (function(){
   var NS='http://www.w3.org/2000/svg', svg=document.getElementById('fanim'); if(!svg) return;
   var $=function(id){ return document.getElementById(id); };
-  var pick=$('faPick'), stone=$('faStoneG'), shadow=$('faShadow'), rust=$('faRust'), hs=$('faHeadSheen'), hds=$('faHandleSheen'),
+  var pick=$('faPick'), stone=$('faStoneG'), shadow=$('faShadow'), hs=$('faHeadSheen'), hds=$('faHandleSheen'),
       rag=$('faRag'), mallet=$('faMallet'), sand=$('faSand'), drop=$('faDrop'), ring=$('faRing'), fx=$('faFx');
   var T=24, raf=0, t0=0, last=0;
   var pool=[]; for(var i=0;i<46;i++){ var l=document.createElementNS(NS,'line'); l.setAttribute('stroke-linecap','round'); l.setAttribute('opacity','0'); fx.appendChild(l); pool.push({el:l,life:0}); }
@@ -2302,7 +2296,7 @@ textarea.inp{min-height:88px;resize:vertical}
   function setPick(p){ pick.setAttribute('transform','translate('+p.x.toFixed(2)+' '+p.y.toFixed(2)+') rotate('+p.r.toFixed(2)+') scale('+p.s.toFixed(3)+')'); }
   function show(el,o){ el.setAttribute('opacity',o.toFixed(3)); }
   var prevPx=75;
-  function topY(x){ var q=Math.max(0,Math.min(1,(x-40)/120)); return 101+10*q*(1-q)+1.6; }
+  function topY(x){ return 102.2; }
   function frame(now){
     if(!t0){ t0=now; last=now; }
     var dt=Math.min(.05,(now-last)/1000); last=now;
@@ -2364,7 +2358,6 @@ textarea.inp{min-height:88px;resize:vertical}
     }
     stone.setAttribute('opacity',stoneK.toFixed(3)); stone.setAttribute('transform','translate(0 '+((1-stoneK)*26).toFixed(2)+')');
     shadow.setAttribute('opacity',(.55+.35*stoneK).toFixed(3));
-    rust.setAttribute('opacity',(rustK*.95).toFixed(3));
     stepP(dt);
     raf=requestAnimationFrame(frame);
   }
