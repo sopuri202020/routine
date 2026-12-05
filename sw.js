@@ -1,5 +1,5 @@
 // 오프라인 실행: 앱 파일을 기기에 저장해 두고, 인터넷이 없으면 저장본으로 엽니다.
-const CACHE = 'routine-v23';
+const CACHE = 'routine-v24';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
