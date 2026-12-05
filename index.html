@@ -2286,39 +2286,12 @@ textarea.inp{min-height:88px;resize:vertical}
   var pick=$('faPick'), stone=$('faStoneG'), shadow=$('faShadow'), hs=$('faHeadSheen'), hds=$('faHandleSheen'),
       rag=$('faRag'), glint=$('faGlint'), glow=$('faGlowE'), star=$('faStar'), mallet=$('faMallet'), sand=$('faSand'), drop=$('faDrop'), ring=$('faRing'), fx=$('faFx');
   var T=24, raf=0, t0=0, last=0;
-  // 불꽃: 캔버스에 분수처럼 그립니다(양 30, 높이 32, 퍼짐 5, 기울기 22, 중력 120(느리게), 꼬리 7, 튕김 28).
-  var SP={rate:30,height:32,spread:5,tilt:22,gravity:120,tail:7,bounce:28};
-  var cv=document.getElementById('faCv'), cx=cv?cv.getContext('2d'):null, parts=[], cvW=0, cvH=0, cvK=1, dpr=1;
-  function cvSize(){ if(!cv) return; dpr=Math.min(3,window.devicePixelRatio||1); var r=cv.getBoundingClientRect(); cvW=r.width; cvH=r.height; cv.width=Math.round(cvW*dpr); cv.height=Math.round(cvH*dpr); cvK=Math.min(cvW/200,cvH/160); }
-  function inStone(x){ return x>34&&x<166; }
-  function spark(px,cy,dir){
-    var v0=Math.sqrt(2*SP.gravity*SP.height)*(0.985+Math.random()*0.03);
-    var ang=(dir*SP.tilt+(Math.random()+Math.random()+Math.random()-1.5)*SP.spread*1.15)*rad;
-    parts.push({x:px,y:cy-.5,vx:Math.sin(ang)*v0,vy:-Math.cos(ang)*v0,age:0,life:2.5+Math.random()*0.3,b:0,tr:[],hot:0.7+Math.random()*0.3});
-  }
-  function sCol(h,a){ return 'rgba(255,'+Math.round(110+145*Math.pow(h,1.4))+','+Math.round(40+190*Math.pow(h,3))+','+a.toFixed(3)+')'; }
-  function stepP(dt,glowX,glowY,glowA){
-    for(var i=parts.length-1;i>=0;i--){
-      var q=parts[i]; q.tr.push(q.x,q.y); while(q.tr.length>SP.tail*2) q.tr.splice(0,2);
-      q.age+=dt; q.vy+=SP.gravity*dt; q.x+=q.vx*dt; q.y+=q.vy*dt;
-      if(false&&q.vy>0&&stoneOn&&inStone(q.x)&&q.y>topY(q.x)-1&&q.b<2){ q.y=topY(q.x)-1; q.vy*=-SP.bounce/100; q.vx*=.7; q.b++; q.life=Math.min(q.life,q.age+.35); }
-      if(q.age>q.life||q.y>170) parts.splice(i,1);
-    }
-    if(!cx) return;
-    cx.setTransform(1,0,0,1,0,0); cx.clearRect(0,0,cv.width,cv.height);
-    if(!parts.length&&!glowA) return;
-    var s=cvK*dpr; cx.setTransform(s,0,0,s,(cvW-200*cvK)/2*dpr,(cvH-160*cvK)/2*dpr);
-    // 실험실에서 만든 모양: 지나온 길을 따라 꼬리가 남고, 흰빛에서 주황으로 식으며 겹치면 밝아집니다.
-    cx.globalCompositeOperation='lighter'; cx.lineCap='round';
-    parts.forEach(function(q){
-      var r=q.age/q.life, h=Math.max(0,1-r)*q.hot, a=r<.7?1:Math.max(0,(1-r)/.3), t=q.tr, n=t.length/2;
-      for(var j=1;j<n;j++){ var f=j/n; cx.strokeStyle=sCol(h*f,a*f*.9); cx.lineWidth=(.45+.55*f)*.9; cx.beginPath(); cx.moveTo(t[2*j-2],t[2*j-1]); cx.lineTo(t[2*j],t[2*j+1]); cx.stroke(); }
-      if(n){ cx.strokeStyle=sCol(h,a); cx.lineWidth=.9; cx.beginPath(); cx.moveTo(t[2*n-2],t[2*n-1]); cx.lineTo(q.x,q.y); cx.stroke(); }
-      cx.fillStyle=sCol(Math.min(1,h+.2),a); cx.beginPath(); cx.arc(q.x,q.y,.5,0,7); cx.fill();
-    });
-    if(glowA>0){ var gl=cx.createRadialGradient(glowX,glowY,0,glowX,glowY,7); gl.addColorStop(0,'rgba(255,210,140,'+(.55*glowA).toFixed(3)+')'); gl.addColorStop(1,'rgba(255,122,0,0)'); cx.fillStyle=gl; cx.beginPath(); cx.arc(glowX,glowY,7,0,7); cx.fill(); }
-    cx.globalCompositeOperation='source-over';
-  }
+  // 불꽃: 처음 만든 방식(짧은 주황·노랑 선, 날이 움직일 때 튐)
+  var pool=[]; for(var i=0;i<46;i++){ var l=document.createElementNS(NS,'line'); l.setAttribute('stroke-linecap','round'); l.setAttribute('opacity','0'); fx.appendChild(l); pool.push({el:l,life:0}); }
+  function spawn(x,y,vx,vy,col,w,life,g){ for(var i=0;i<pool.length;i++){ var p=pool[i]; if(p.life<=0){ p.x=x;p.y=y;p.vx=vx;p.vy=vy;p.c=col;p.w=w;p.life=p.max=life;p.g=g; p.el.setAttribute('stroke',col); p.el.setAttribute('stroke-width',w); return; } } }
+  function stepP(dt){ pool.forEach(function(p){ if(p.life<=0) return; p.life-=dt; p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; var k=Math.max(0,p.life/p.max), tl=.012;
+    p.el.setAttribute('x1',p.x.toFixed(2)); p.el.setAttribute('y1',p.y.toFixed(2)); p.el.setAttribute('x2',(p.x-p.vx*tl).toFixed(2)); p.el.setAttribute('y2',(p.y-p.vy*tl).toFixed(2)); p.el.setAttribute('opacity',(k).toFixed(2)); if(p.life<=0) p.el.setAttribute('opacity','0'); }); }
+  function cvSize(){}
   function cl(x){ return x<0?0:x>1?1:x; }
   function io(x){ x=cl(x); return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2; }
   function seg(t,a,b){ return cl((t-a)/(b-a)); }
@@ -2343,12 +2316,8 @@ textarea.inp{min-height:88px;resize:vertical}
       p=poseA(px); p.r+=Math.sin(gk*Math.PI*9)*1.2; setPick(p);
       var v=(px-prevPx)/Math.max(dt,.001); prevPx=px;
       var sp=Math.min(1,Math.abs(v)/60), cy=topY(px); glowX=px; glowY=cy;
-      // 갈리는 동안 끊기지 않게 일정한 비율로 계속 튀깁니다(빠를수록 많이).
-      if(gk>0&&gk<1){
-        lastDir+=(-Math.max(-1,Math.min(1,v/45))-lastDir)*Math.min(1,dt*2.2);
-        emitAcc+=dt*SP.rate*Math.sin(Math.min(1,gk*10,(1-gk)*10)*Math.PI/2);
-        while(emitAcc>=1){ emitAcc-=1; spark(px,cy,Math.max(-1,Math.min(1,lastDir*3))); }
-      }
+      if(Math.abs(v)>12&&t<5.2){ var n=Math.random()<Math.min(1,Math.abs(v)/40)?2:0;
+        for(var j2=0;j2<n;j2++){ var dir=v>0?-1:1; spawn(px,cy,dir*(30+Math.random()*70),-(40+Math.random()*80),Math.random()<.5?'#ff7a00':'#ffc36b',.9+Math.random()*.6,.25+Math.random()*.3,320); } }
       if(t>5.25){
         var gq=io(seg(t,5.25,5.8)), off=(14-gq*114).toFixed(2);
         if(gq<1){ show(glint,1); show(glow,.9); glint.setAttribute('stroke-dashoffset',off); glow.setAttribute('stroke-dashoffset',(18-gq*118).toFixed(2)); }
@@ -2407,11 +2376,10 @@ textarea.inp{min-height:88px;resize:vertical}
     }
     stone.setAttribute('opacity',stoneK.toFixed(3)); stone.setAttribute('transform','translate(0 '+((1-stoneK)*26).toFixed(2)+')');
     shadow.setAttribute('opacity',(.55+.35*stoneK).toFixed(3));
-    stoneOn=stoneK>.5; glowA=(t<5.2&&t>.3)?Math.sin(Math.min(1,seg(t,.3,5.2)*10,(1-seg(t,.3,5.2))*10)*Math.PI/2):0;
-    stepP(dt,glowX,glowY,glowA);
+    stepP(dt);
     raf=requestAnimationFrame(frame);
   }
-  window.__faStart=function(){ cvSize(); if(!raf){ t0=0; parts.length=0; raf=requestAnimationFrame(frame); } };
+  window.__faStart=function(){ if(!raf){ t0=0; raf=requestAnimationFrame(frame); } };
   window.addEventListener('resize',function(){ if(raf) cvSize(); });
   window.__faStop=function(){ cancelAnimationFrame(raf); raf=0; };
 })();
