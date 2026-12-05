@@ -2346,7 +2346,7 @@ textarea.inp{min-height:88px;resize:vertical}
       if(gk>0&&gk<1){
         lastDir+=(-Math.max(-1,Math.min(1,v/45))-lastDir)*Math.min(1,dt*2.2);
         emitAcc+=dt*SP.rate*Math.sin(Math.min(1,gk*10,(1-gk)*10)*Math.PI/2);
-        while(emitAcc>=1){ emitAcc-=1; spark(px,cy,1); }
+        while(emitAcc>=1){ emitAcc-=1; spark(px,cy,Math.max(-1,Math.min(1,lastDir*3))); }
       }
       if(t>5.25){
         var gq=io(seg(t,5.25,5.8)), off=(14-gq*114).toFixed(2);
