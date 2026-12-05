@@ -2322,8 +2322,9 @@ textarea.inp{min-height:88px;resize:vertical}
         // 자루(봉)를 축으로 뒤집습니다: 머리가 자루를 중심으로 반대편으로 넘어갑니다.
         k=io(t2/1.6); var fu=Math.min(1,t2/1.6), th;
         // 천천히 돌기 시작해 점점 빨라지고(가속), 다 돌면 살짝 넘쳤다가 멈춥니다.
-        if(fu<.72) th=Math.PI*Math.pow(fu/.72,2.6);
-        else { var fb=(fu-.72)/.28; th=Math.PI*(1+Math.sin(fb*Math.PI)*.07*(1-fb)); }
+        if(fu<.3) th=0;
+        else if(fu<.68) th=Math.PI*Math.pow((fu-.3)/.38,4);
+        else { var fb=(fu-.68)/.32; th=Math.PI*(1+Math.sin(fb*Math.PI*1.5)*.09*Math.pow(1-fb,2)); }
         var fp=poseA(75); fp.f=Math.cos(th); fp.y-=Math.sin(k*Math.PI)*10; fp.x-=Math.sin(k*Math.PI)*4; setPick(fp); prevPx=75;
       }else{
         var gk2=seg(t2,1.8,6.4), px2=75+21*Math.sin(gk2*Math.PI*2*4.5)*Math.sin(Math.min(1,gk2*6,(1-gk2)*6)*Math.PI/2);
